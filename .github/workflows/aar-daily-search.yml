@@ -3,9 +3,6 @@
 name: AAR daily Facebook search
 
 on:
-  schedule:
-    - cron: '0 12 * * *'
-    - cron: '0 13 * * *'
   workflow_dispatch:
 
 jobs:
