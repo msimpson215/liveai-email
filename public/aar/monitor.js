@@ -64,6 +64,7 @@
     if ($('watchMax') && document.activeElement !== $('watchMax')) $('watchMax').value = s.maxResults || 20
     if ($('watchCap') && document.activeElement !== $('watchCap')) $('watchCap').value = s.dailyCapUsd != null ? s.dailyCapUsd : 1
     if ($('watchTime') && document.activeElement !== $('watchTime')) $('watchTime').value = s.dailyScanTime || '07:00'
+    if ($('watchDay') && document.activeElement !== $('watchDay')) $('watchDay').value = s.scanDay || 'Mon'
     if ($('watchOn')) $('watchOn').checked = !!s.monitoringEnabled
     if ($('watchEmails') && document.activeElement !== $('watchEmails')) $('watchEmails').value = (s.emailRecipients || []).join('\n')
     const b = d.budget || {}
@@ -100,6 +101,7 @@
       maxResults: Number($('watchMax').value),
       dailyCapUsd: Number($('watchCap').value),
       dailyScanTime: $('watchTime').value,
+      scanDay: $('watchDay').value,
       monitoringEnabled: $('watchOn').checked,
       emailRecipients: recipients()
     })

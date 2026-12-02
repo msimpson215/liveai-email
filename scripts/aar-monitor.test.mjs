@@ -135,12 +135,21 @@ try {
   const tool = mon.MONITOR_TOOLS.find((t) => t.name === 'search_facebook')
   assert.deepEqual(tool.parameters.properties, {})
 
-  // Daily schedule: once per Central day inside the morning window.
+  // Weekly schedule: Monday by default, once inside the morning window.
   const st = mon.readState()
   st.settings.monitoringEnabled = true
   st.settings.dailyScanTime = '07:00'
   st.scans = []
-  const at7 = new Date('2026-11-27T13:05:00Z')
+  delete st.settings.scanDay
+  const fri7 = new Date('2026-11-27T13:05:00Z')
+  const mon7 = new Date('2026-11-30T13:05:00Z')
+  assert.equal(mon.dailyDue(st, fri7), false)
+  assert.equal(mon.dailyDue(st, mon7), true)
+  st.settings.scanDay = 'Daily'
+  assert.equal(mon.dailyDue(st, fri7), true)
+  assert.equal((await mon.saveSettings({ scanDay: 'Someday' }, 'marty')).error, 'Pick a day of the week or Daily.')
+  st.settings.scanDay = 'Fri'
+  const at7 = fri7
   const at6 = new Date('2026-11-27T12:30:00Z')
   assert.equal(mon.dailyDue(st, at7), true)
   assert.equal(mon.dailyDue(st, at6), false)

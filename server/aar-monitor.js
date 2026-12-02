@@ -57,6 +57,19 @@ export function isFlagged(page) {
   return FLAG_STATUSES.has(page && page.status)
 }
 
+export const SCAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Daily']
+export const DEFAULT_SCAN_DAY = 'Mon'
+const DAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }
+
+function scanDayOf(settings) {
+  return SCAN_DAYS.includes(settings && settings.scanDay) ? settings.scanDay : DEFAULT_SCAN_DAY
+}
+
+export function scheduleText(settings) {
+  const day = scanDayOf(settings)
+  return `${day === 'Daily' ? 'every day' : 'every ' + DAY_NAMES[day]} at ${settings.dailyScanTime || '07:00'} Central`
+}
+
 function emptyState() {
   return {
     updatedAt: null,
@@ -64,6 +77,7 @@ function emptyState() {
       searchTerms: DEFAULT_TERMS.slice(),
       maxResults: MAX_RESULTS,
       dailyScanTime: '07:00',
+      scanDay: DEFAULT_SCAN_DAY,
       timezone: 'America/Chicago',
       monitoringEnabled: true,
       emailRecipients: ['aaraitmember@gmail.com'],
@@ -239,10 +253,11 @@ function chicagoParts(date = new Date()) {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    weekday: 'short',
     hourCycle: 'h23'
   }).formatToParts(date)
   const get = (t) => parts.find((p) => p.type === t).value
-  return { year: get('year'), month: get('month'), day: get('day'), hour: Number(get('hour')), minute: Number(get('minute')) }
+  return { year: get('year'), month: get('month'), day: get('day'), hour: Number(get('hour')), minute: Number(get('minute')), weekday: get('weekday') }
 }
 
 function chicagoDay(date = new Date()) {
@@ -593,7 +608,8 @@ export function snapshot(role) {
     settings: role === 'marty' ? state.settings : {
       searchTerms: state.settings.searchTerms,
       monitoringEnabled: state.settings.monitoringEnabled,
-      dailyScanTime: state.settings.dailyScanTime
+      dailyScanTime: state.settings.dailyScanTime,
+      scanDay: scanDayOf(state.settings)
     },
     flagged: pages.filter(isFlagged),
     latestScan: scanView(state, state.scans[0]),
@@ -615,7 +631,7 @@ export function briefing() {
   const last = state.scans[0]
   const lines = [
     'FACEBOOK SEARCH — when he says search Facebook or scan Facebook, call search_facebook. It runs Marty’s saved keywords exactly as saved; you do not choose or change keywords. When he asks what was found, call get_facebook_findings. Do not invent pages. Do not say a search ran unless the tool says it did.',
-    `Saved keywords: ${state.settings.searchTerms.join(' | ')}. Daily search: ${state.settings.monitoringEnabled ? 'on' : 'off'} at ${state.settings.dailyScanTime} Central. Daily spending limit $${Number(state.settings.dailyCapUsd).toFixed(2)}.`,
+    `Saved keywords: ${state.settings.searchTerms.join(' | ')}. Automatic search: ${state.settings.monitoringEnabled ? 'on, ' + scheduleText(state.settings) : 'off'}. Daily spending limit $${Number(state.settings.dailyCapUsd).toFixed(2)}.`,
     'Randy has no AAR Auto Sales Facebook page. A page whose name matches a keyword is flagged for review only. Never call a same-name page a scam, and never tell anyone to report a page Marty or Randy has not confirmed. Real businesses share these names.',
     flagged.length
       ? `Flagged for review (${flagged.length}): ${flagged.slice(0, 5).map((p) => `${p.name} (${p.status.replace(/_/g, ' ')}, id ${p.id})`).join('; ')}.`
@@ -697,6 +713,10 @@ export async function saveSettings(patch, role) {
     if (!/^\d{2}:\d{2}$/.test(String(patch.dailyScanTime))) return { error: 'Use 24-hour time like 07:00.' }
     next.dailyScanTime = String(patch.dailyScanTime)
   }
+  if (patch.scanDay != null) {
+    if (!SCAN_DAYS.includes(String(patch.scanDay))) return { error: 'Pick a day of the week or Daily.' }
+    next.scanDay = String(patch.scanDay)
+  }
   if (typeof patch.monitoringEnabled === 'boolean') next.monitoringEnabled = patch.monitoringEnabled
   if (Array.isArray(patch.emailRecipients)) {
     next.emailRecipients = patch.emailRecipients.map((e) => String(e || '').trim()).filter((e) => e.includes('@'))
@@ -752,11 +772,13 @@ export async function sendTestEmail(role) {
   return result.sent ? { ok: true } : { error: result.reason || 'Could not send.' }
 }
 
-// Due once per Central day, from the saved time until four hours after it.
+// Due once on the saved Central day (or every day), from the saved time until four hours after it.
 export function dailyDue(state, now = new Date()) {
   if (!state.settings.monitoringEnabled) return false
   const [h, m] = String(state.settings.dailyScanTime || '07:00').split(':').map(Number)
   const p = chicagoParts(now)
+  const day = scanDayOf(state.settings)
+  if (day !== 'Daily' && p.weekday !== day) return false
   const minutes = p.hour * 60 + p.minute
   const start = h * 60 + m
   if (minutes < start || minutes >= start + 240) return false
@@ -768,7 +790,7 @@ export async function runDaily() {
   await ready()
   const state = readState()
   if (!dailyDue(state)) {
-    return { ok: true, ran: false, reason: state.settings.monitoringEnabled ? 'Not due. The daily search already ran today or it is outside the morning window.' : 'Daily search is off.' }
+    return { ok: true, ran: false, reason: state.settings.monitoringEnabled ? `Not due. The search runs ${scheduleText(state.settings)}, and it already ran or it is outside that window.` : 'Automatic search is off.' }
   }
   const out = await runConfiguredSearch({ source: 'schedule' })
   return { ran: true, ...out }

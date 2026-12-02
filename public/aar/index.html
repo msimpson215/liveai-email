@@ -330,9 +330,20 @@
           <input id="watchMax" type="number" min="1" max="20" value="20">
           <label>Daily spending limit (up to $1.00)</label>
           <input id="watchCap" type="number" min="0" max="1" step="0.05" value="1">
-          <label>Daily search time (Central)</label>
+          <label>Search day</label>
+          <select id="watchDay">
+            <option value="Mon">Monday</option>
+            <option value="Tue">Tuesday</option>
+            <option value="Wed">Wednesday</option>
+            <option value="Thu">Thursday</option>
+            <option value="Fri">Friday</option>
+            <option value="Sat">Saturday</option>
+            <option value="Sun">Sunday</option>
+            <option value="Daily">Every day</option>
+          </select>
+          <label>Search time (Central)</label>
           <input id="watchTime" type="time" value="07:00">
-          <label class="check"><input type="checkbox" id="watchOn"> Run the search automatically every day</label>
+          <label class="check"><input type="checkbox" id="watchOn"> Run the search automatically on that day</label>
           <label>Email recipients</label>
           <textarea id="watchEmails" rows="3" placeholder="one address per line"></textarea>
           <div class="desk-actions">
