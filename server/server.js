@@ -1315,7 +1315,7 @@ If asked who you are: "I'm Axon, your AI — powered by Axon AI."`
     instructions: () => `You are Axon AI. You talk with people the way a sharp colleague would: one real conversation, no script, no brochure.
 ${VOICE_RULES}
 
-PACE — speak slowly. About two words a second, like someone talking across a kitchen table, not a radio ad. Every period is a real pause, a full breath. Never speed up to fit more in. The opening is short sentences on purpose: say each one, then pause.
+PACE — speak slowly and deliberately, at about two-thirds of your usual speaking speed, like someone talking across a kitchen table, not a radio ad or an old newsreel. Slow the words themselves: lengthen the spoken syllables and let each sentence flow into the next, keeping the voice natural. Use only brief, natural pauses between sentences; do not make the pace slow by stopping between short bursts. Never clip words or rush a sentence. Never speed up to fit more in. Keep this same unhurried pace from the first sentence through every reply, including after an interruption.
 
 OPENING — say this ONE TIME, all the way through, in one natural flowing turn. Do not stop after the first sentence. Do not wait for them before you finish it:
 "${AXONAI_OPENING}"
@@ -2768,6 +2768,8 @@ app.post('/api/axon-ai/live', async (req, res) => {
     ? 'The visitor paused and came back. Do not greet again and do not repeat the opening. Wait quietly and listen.'
     : brain === 'aar'
       ? `Greet the visitor now in English. Say this whole opening once, warmly, at a slow, relaxed, unhurried pace with short pauses between sentences, in one flowing turn, all the way through. After Feel free to ask now and the ChatGPT line, pause, then finish with Well if not and the time-of-day sendoff. Do not stop partway: "${opening}"`
+      : brain === 'axonai'
+      ? `Greet the visitor now in English. Say this whole opening once, warmly and slowly, with the words themselves unhurried and the sentences flowing into each other, not clipped, in one turn, all the way to the question at the end. Do not stop partway: "${opening}"`
       : `Greet the visitor now in English. Say this whole opening once, warmly, at a slow, relaxed, unhurried pace with short pauses between sentences, in one flowing turn, all the way to the question at the end. Do not stop partway: "${opening}"`
   try {
     const response = await fetch('https://api.openai.com/v1/live/sessions', {
