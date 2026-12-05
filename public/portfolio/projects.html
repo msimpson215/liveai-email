@@ -160,6 +160,8 @@
 (function(){
   var who = new URLSearchParams(location.search).get('who');
   if (who === 'joe') {
+    location.replace('/portfolio/joe.html');
+    return;
     var img = document.querySelector('.banner img');
     img.src = '/portfolio/assets/portfolio-header-joe.png';
     img.alt = 'Project Portfolio. AI applications, products, and inventions. Joe Schanz.';

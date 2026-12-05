@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Project Portfolio — Joe Schanz</title>
+<link rel="icon" href="/icons/axon-blue-192.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff}
+  .stage{position:relative;width:100%;max-width:1536px;margin:0 auto;line-height:0}
+  .art{display:block;width:100%;height:auto}
+  .hot{position:absolute;display:block;border-radius:10px;-webkit-tap-highlight-color:transparent}
+  .hot:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  body.tune .hot{outline:2px dashed #f4681f;background:rgba(244,104,31,.15)}
+  .cover{position:absolute;background:#fff;z-index:2}
+  .added{position:absolute;z-index:2;container-type:inline-size;display:flex;flex-direction:column;background:#fff;border-radius:3.5%/7%;overflow:hidden;text-decoration:none;color:#0a204a;font-family:Arial,Helvetica,sans-serif;line-height:1.2;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(20,58,110,.1)}
+  .added img{display:block;width:100%;height:52%;object-fit:cover;object-position:50% 70%;flex:none}
+  .added .t{font-weight:700;font-size:5.4cqw;padding:2.6cqw 4.5cqw .6cqw}
+  .added .d{flex:1;font-size:3.9cqw;color:#3f5470;padding:0 4.5cqw;line-height:1.3}
+  .added .m{align-self:flex-end;font-size:3.2cqw;color:#176be8;padding:0 4.5cqw 2.6cqw}
+  .who{max-width:1536px;margin:0 auto;padding:16px 22px 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;display:flex;gap:28px;line-height:1.4}
+  .who a{color:#176be8;font-weight:800;text-decoration:none}
+  .who span{color:#8aa0b8}
+
+  .portnav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:flex-start;padding:12px 22px;background:#fff;border-bottom:1px solid #e5edf7;font-family:Arial,Helvetica,sans-serif;line-height:1.2}
+  .portnav>a,.portnav-drop>button{color:#176be8;font-weight:800;font-size:14px;text-decoration:none;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
+  .portnav-drop{position:relative}
+  .portnav-menu{display:none;position:absolute;top:calc(100% + 10px);right:0;background:#fff;border:1px solid #e5edf7;border-radius:12px;min-width:240px;max-height:70vh;overflow:auto;box-shadow:0 12px 30px rgba(20,58,110,.12);padding:6px 0;z-index:30;text-align:left}
+  .portnav-drop:hover .portnav-menu,.portnav-drop:focus-within .portnav-menu{display:block}
+  .portnav-menu a{display:block;padding:8px 16px;color:#0a204a;font-weight:600;font-size:14px;text-decoration:none}
+  .portnav-menu a:hover{background:#f3f8ff}
+  .portnav-menu .lab{display:block;padding:10px 16px 4px;font-size:11px;letter-spacing:.12em;font-weight:800;color:#176be8}
+</style>
+</head>
+<body>
+<nav class="portnav" aria-label="Portfolio"><a class="active" href="/portfolio/joe.html">Home</a>
+    <a href="/portfolio/">Projects &amp; Inventions</a>
+    <a href="/cv2/">Curriculum Vitae</a>
+    <div class="portnav-drop">
+      <button type="button" aria-haspopup="true">Websites &amp; Demos</button>
+      <div class="portnav-menu"><span class="lab">Websites</span>
+<a href="https://a1-test-fyjq.onrender.com/" target="_blank" rel="noopener">A1 Asphalt</a>
+<a href="/sites/axon-websites/" target="_blank" rel="noopener">Axon for Websites</a>
+<a href="/sites/conversational-resume/" target="_blank" rel="noopener">Conversational Résumé</a>
+<a href="/sites/conversational-email/" target="_blank" rel="noopener">Conversational Email</a>
+<a href="/sites/personal-axon/" target="_blank" rel="noopener">Personal Axon</a>
+<a href="/sites/grocery-shopping/" target="_blank" rel="noopener">Grocery Shopping</a>
+<a href="/sites/patient-education/" target="_blank" rel="noopener">Patient Education</a>
+<a href="/sites/product-instructions/" target="_blank" rel="noopener">Product Instructions</a>
+<a href="/sites/ai-point/" target="_blank" rel="noopener">AI Point</a>
+<a href="/sites/business-card/" target="_blank" rel="noopener">Business Card</a>
+<a href="/sites/axon-operator/" target="_blank" rel="noopener">Axon Operator</a>
+<a href="/sites/std-sti-testing/" target="_blank" rel="noopener">STD / STI Testing</a>
+<a href="/predeicer/" target="_blank" rel="noopener">Pre-De-Icer</a>
+<a href="/sites/no-more-boo-boos/" target="_blank" rel="noopener">No More Boo-Boos</a>
+<a href="/sites/ronald-mcdonald-kitchen/" target="_blank" rel="noopener">Ronald McDonald Kitchen</a>
+<a href="/sites/ember-guard/" target="_blank" rel="noopener">Ember Guard</a>
+<a href="https://siteeye-live.onrender.com/" target="_blank" rel="noopener">SiteEye 360</a>
+<a href="/dna" target="_blank" rel="noopener">DNA Answers</a>
+<span class="lab">Demos</span>
+<a href="/sites/axon-websites/axon.html" target="_blank" rel="noopener">Axon team member</a>
+<a href="/a1-ask.html" target="_blank" rel="noopener">A1 tap to talk</a>
+<a href="https://a1-test-fyjq.onrender.com/dierbergs-demo/" target="_blank" rel="noopener">Dierbergs grocery</a>
+<a href="/grocery/" target="_blank" rel="noopener">Grocery demo</a>
+<a href="/ask/stress-test" target="_blank" rel="noopener">Stress-test demo</a>
+<a href="/ask/hvac-install" target="_blank" rel="noopener">HVAC instructions</a>
+<a href="/aipoint.html" target="_blank" rel="noopener">AI Point demo</a>
+<a href="/talk.html" target="_blank" rel="noopener">Email orb</a>
+<a href="/cards/axon-card.html" target="_blank" rel="noopener">Axon business card</a>
+<a href="/cards/a1-card-back.html" target="_blank" rel="noopener">A1 QR card</a>
+<a href="/axon-brain.html" target="_blank" rel="noopener">Professional assistant</a>
+<a href="/demo.html?src=std" target="_blank" rel="noopener">STD testing demo</a>
+<a href="/demo.html?src=bandage" target="_blank" rel="noopener">Bandage demo</a>
+<a href="https://siteeye-live.onrender.com/live/camera.html" target="_blank" rel="noopener">SiteEye phone camera</a>
+<a href="https://siteeye-live.onrender.com/live/watch.html" target="_blank" rel="noopener">SiteEye watch</a></div>
+    </div>
+</nav>
+<div class="stage" id="stage">
+  <img class="art" src="/portfolio/assets/project-portfolio-joe.png?v=1" width="1536" height="1024"
+       alt="Project Portfolio — AI applications, products, and inventions. Joe Schanz.">
+  </div>
+<p class="who">Joe Schanz</p>
+<script>
+/* Click areas over the Canva artwork, in pixels of a 1024 x 682 view of it.
+   Nothing is drawn on the artwork. Add ?tune=1 to outline the areas. */
+var W=1024,H=682;
+var COLS=[[20,257],[270,505],[519,754],[767,1003]];
+var ROWS=[[128,259],[267,391],[403,524],[533,652]];
+var SLUGS=[
+  ['axon-websites','Axon AI for Websites'],
+  ['conversational-resume','Conversational Résumé'],
+  ['conversational-email','Conversational Email'],
+  ['ai-point','Axon AI Point'],
+  ['patient-education','Patient Education QR'],
+  ['product-instructions','Product Instruction QR'],
+  ['personal-axon','Personal Axon'],
+  ['grocery-shopping','Grocery Shopping Teammate'],
+  ['added','/portfolio/digital-twin/','Axon Digital Twin','A private twin of you that makes the call, or talks to their AI, and reports back.','/portfolio/digital-twin/tile.jpg?v=3'],
+  ['cover','Start a Business with AI'],
+  ['dna-answers','DNA Answers'],
+  ['std-sti-testing','STD / STI Testing'],
+  ['pre-de-icer','Pre-De-Icer'],
+  ['siteeye-360','SiteEye 360 Live'],
+  ['no-more-boo-boos','No More Boo-Boos'],
+  ['ronald-mcdonald-kitchen','Ronald McDonald Kitchen']
+];
+var stage=document.getElementById('stage');
+SLUGS.forEach(function(s,i){
+  if(!s) return;
+  var c=COLS[i%4],r=ROWS[Math.floor(i/4)];
+  var a=document.createElement(s[0]==='cover'?'div':'a');
+  if(s[0]==='added'){
+    a.className='added';
+    a.href=s[1];
+    a.setAttribute('aria-label',s[2]);
+    a.innerHTML='<img src="'+s[4]+'" alt=""><span class="t">'+s[2]+'</span><span class="d">'+s[3]+'</span><span class="m">Learn more →</span>';
+  }else{
+    a.className=s[0]==='cover'?'cover':'hot';
+    if(s[0]!=='cover'){a.href='/portfolio/projects/'+s[0]+'.html';}
+    a.setAttribute('aria-label',s[1]);
+  }
+  a.style.left=(c[0]/W*100)+'%';
+  a.style.top=(r[0]/H*100)+'%';
+  a.style.width=((c[1]-c[0])/W*100)+'%';
+  a.style.height=((r[1]-r[0])/H*100)+'%';
+  stage.appendChild(a);
+});
+if(/[?&]tune=1/.test(location.search))document.body.classList.add('tune');
+</script>
+</body>
+</html>
