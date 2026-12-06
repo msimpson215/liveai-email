@@ -41,11 +41,16 @@
   .pa{position:relative}
   .pa>:not(img){position:absolute;pointer-events:none}
   .pa-lines{inset:0;width:100%;height:100%;overflow:visible}
-  .pa-lines line{stroke:#eaf5ff;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(90,168,255,.9));stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .2s ease}
+  .pa-lines line{stroke:var(--line,#eaf5ff);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(90,168,255,.9));stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .2s ease}
   .pa.on .pa-lines line{stroke-dashoffset:0;transition:stroke-dashoffset .5s ease var(--d)}
-  .pa-ring{left:60.4%;top:49.5%;width:18%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.85);transform:translate(-50%,-50%) scale(1);opacity:0}
+  .pa-ring{left:var(--ox);top:var(--oy);width:calc(var(--or) * 2);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.85);transform:translate(-50%,-50%) scale(1);opacity:0}
   .pa.on .pa-ring{animation:pa-ring 1s ease-out 1.15s 2}
   @keyframes pa-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+  .pa-say{left:var(--x);top:var(--y);width:8%;aspect-ratio:1;transform:translateY(-50%)}
+  .pa-say svg{width:100%;height:100%;overflow:visible}
+  .pa-say path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(23,107,232,.9));opacity:0;transition:.15s}
+  .pa.on .pa-say path{animation:pa-say 1.1s ease-out var(--d) 2 both}
+  @keyframes pa-say{0%{opacity:0;transform:translateX(-2px)}35%{opacity:1}100%{opacity:0;transform:translateX(3px)}}
   .pa-dots{inset:0}
   .pa-dots i{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(10,32,74,.35);transform:translate(-50%,-50%) scale(.3);opacity:0;transition:.15s}
   .pa.on .pa-dots i{opacity:.95;transform:translate(-50%,-50%) scale(1);transition:.25s var(--d)}
@@ -114,58 +119,71 @@
     <h2 id="tech">Technology and business applications</h2>
     <div class="grid">
       <a class="card" href="/portfolio/projects/axon-websites.html">
-        <span class="art"><img src="/portfolio/assets/cards/axon-websites.png?v=4" alt="A business website on a laptop with the Axon orb"></span>
+        <span class="art"><img src="/portfolio/assets/cards/axon-websites.png?v=5" alt="A business website on a laptop with the Axon orb"></span>
         <span class="body"><strong>Axon AI for Websites</strong><span>Customers talk to that company’s own AI on the website it already has.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/axon-operator.html">
-        <span class="art"><img src="/portfolio/assets/cards/axon-operator.png?v=4" alt="A person talking while the operator works on a laptop"></span>
-        <span class="body"><strong>Axon AI Operator</strong><span>You speak. It opens email, finds documents, and moves the work on the computer.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/personal-axon.png?v=5" alt="A man with a laptop while Axon AI runs the computer"></span>
+        <span class="body"><strong>Axon AI Operator</strong><span>No typing, no mouse, no keypad. Axon runs everything on your computer. It isn’t stuck inside one chat window like ChatGPT or Gemini. It can see and work across all of it.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/business-card.html">
-        <span class="art"><img src="/portfolio/assets/cards/business-card.png?v=4" alt="The Axon talking business card"></span>
-        <span class="body"><strong>Talking Business Card</strong><span>Someone scans the card and can ask what you do, even after you have left.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/business-card.png?v=5" alt="The Axon talking business card"></span>
+        <span class="body"><strong>Talking Business Card</strong><span>Don’t just hand someone a card. They scan the QR code on the back and meet your Axon representative. It talks about your career, who you are, and what you want them to know. You decide what it says.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/conversational-resume.html">
-        <span class="art"><img src="/portfolio/assets/cards/conversational-resume.png?v=4" alt="A résumé on a tablet with the Axon orb"></span>
-        <span class="body"><strong>Conversational Résumé</strong><span>A hiring manager talks to the résumé and hears only that one person’s background.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/conversational-resume.png?v=5" alt="A résumé on a tablet with the Axon orb"></span>
+        <span class="body"><strong>Conversational Résumé</strong><span>Stand out from every other résumé. Axon is your personal representative to a potential employer.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/conversational-email.html">
-        <span class="art"><img src="/portfolio/assets/cards/conversational-email.png?v=4" alt="An email on a laptop with the Axon orb"></span>
-        <span class="body"><strong>Conversational Email</strong><span>The email carries an AI the reader can talk with about that one company.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/conversational-email.png?v=5" alt="An email on a laptop with the Axon orb"></span>
+        <span class="body"><strong>Conversational Email</strong><span>Don’t get lumped in with everyone else’s email. Axon delivers your message, and with one button the reader can call you directly.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/ai-point.html">
-        <span class="art"><img src="/portfolio/assets/cards/ai-point.png?v=4" alt="A presenter with the Axon orb beside the slides"></span>
-        <span class="body"><strong>Axon AI Point</strong><span>People keep the presentation and can still ask it questions after the meeting.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/ai-point.png?v=5" alt="A presenter with the Axon orb beside the slides"></span>
+        <span class="body"><strong>Axon AI Point</strong><span>PowerPoint has been around for decades. Axon is your presentation’s team member. It gets its own link, so people follow along on their own computer, take it home, and keep asking questions. Anything it can’t answer is forwarded to you by email, text, voicemail, or a call.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/personal-axon.html">
-        <span class="art pa" data-orb="60.4,49.5,9">
-          <img src="/portfolio/assets/cards/personal-axon.png?v=4" alt="A man on his couch thinks of four jobs and Axon AI does them: orders a pizza, calls the power company, checks Gmail, and calls a friend">
+        <span class="art pa" data-orb="59.7,80.4,5.1" style="--ox:59.7%;--oy:80.4%;--or:5.1%">
+          <img src="/portfolio/assets/cards/personal-axon-coffee.png?v=5" alt="A man with his coffee says what he needs and Axon AI does it: orders a pizza, calls the power company, checks Gmail, and calls a friend">
           <svg class="pa-lines" aria-hidden="true"></svg>
           <span class="pa-ring" aria-hidden="true"></span>
-          <span class="pa-dots" aria-hidden="true"><i style="--x:28.5%;--y:33%;--s:2%;--d:0s"></i><i style="--x:31%;--y:26%;--s:2.8%;--d:.15s"></i><i style="--x:34%;--y:19%;--s:3.6%;--d:.3s"></i></span>
-          <span class="pa-task" aria-hidden="true" style="--x:41%;--y:24%;--d:.45s;--k:1.85s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 21.5 19.5Q12 23 2.5 19.5Z" fill="#f6c35b" stroke="#d98a2b" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.8" fill="#d6402b"/><circle cx="9" cy="17" r="1.6" fill="#d6402b"/><circle cx="15" cy="17.4" r="1.6" fill="#d6402b"/></svg></span><span class="ok">&#10003;</span></span>
-          <span class="pa-task" aria-hidden="true" style="--x:49%;--y:16%;--d:.65s;--k:2s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-12h-6z" fill="#f5c400" stroke="#c99700" stroke-width="1.2" stroke-linejoin="round"/></svg></span><span class="ok">&#10003;</span></span>
-          <span class="pa-task" aria-hidden="true" style="--x:72%;--y:16%;--d:.85s;--k:2.15s"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#fff" stroke="#c5ccd6" stroke-width="1"/><path d="M3.5 6.5 12 13l8.5-6.5" fill="none" stroke="#d93025" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="ok">&#10003;</span></span>
-          <span class="pa-task" aria-hidden="true" style="--x:81%;--y:24%;--d:1.05s;--k:2.3s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="#1e9e5a"/></svg></span><span class="ok">&#10003;</span></span>
-          <span class="pa-cap" aria-hidden="true">He thinks it. Axon does it.</span>
+          <span class="pa-say" aria-hidden="true" style="--x:32%;--y:31%"><svg viewBox="0 0 24 24"><path style="--d:0s" d="M5 9.5q2.2 2.5 0 5"/><path style="--d:.15s" d="M9.5 6.5q4.4 5.5 0 11"/><path style="--d:.3s" d="M14 3.5q6.6 8.5 0 17"/></svg></span>
+          <span class="pa-task" aria-hidden="true" style="--x:46%;--y:22%;--d:0.45s;--k:1.85s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 21.5 19.5Q12 23 2.5 19.5Z" fill="#f6c35b" stroke="#d98a2b" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.8" fill="#d6402b"/><circle cx="9" cy="17" r="1.6" fill="#d6402b"/><circle cx="15" cy="17.4" r="1.6" fill="#d6402b"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:57%;--y:14%;--d:0.65s;--k:2s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-12h-6z" fill="#f5c400" stroke="#c99700" stroke-width="1.2" stroke-linejoin="round"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:70%;--y:14%;--d:0.85s;--k:2.15s"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#fff" stroke="#c5ccd6" stroke-width="1"/><path d="M3.5 6.5 12 13l8.5-6.5" fill="none" stroke="#d93025" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:81%;--y:22%;--d:1.05s;--k:2.3s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="#1e9e5a"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-cap" aria-hidden="true">Just say it. Axon handles it.</span>
         </span>
-        <span class="body"><strong>Personal Axon</strong><span>One private AI for one person. Only that person can open it.</span></span>
+        <span class="body"><strong>Personal Axon</strong><span>No more mouse. No more keyboard. Just say it, and Axon handles it: the pizza order, the power company, your Gmail, a call to a friend.</span></span>
       </a>
       <a class="card" href="/portfolio/digital-twin/">
-        <span class="art"><img src="/portfolio/assets/cards/digital-twin.png?v=4" alt="The Axon glass orb and its reflection"></span>
-        <span class="body"><strong>Axon Digital Twin</strong><span>You give it one task. It makes the call, or talks to their AI, then reports back.</span></span>
+        <span class="art pa" data-orb="50,44.6,10.7" style="--ox:50%;--oy:44.6%;--or:10.7%;--line:#4f9bff">
+          <img src="/portfolio/assets/cards/digital-twin.png?v=6" alt="Your Axon AI twin handles the pizza order, a call to a friend, a dinner date, and your paperwork">
+          <svg class="pa-lines" aria-hidden="true"></svg>
+          <span class="pa-ring" aria-hidden="true"></span>
+          <span class="pa-task" aria-hidden="true" style="--x:20%;--y:30%;--d:0.3s;--k:1.85s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 21.5 19.5Q12 23 2.5 19.5Z" fill="#f6c35b" stroke="#d98a2b" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.8" fill="#d6402b"/><circle cx="9" cy="17" r="1.6" fill="#d6402b"/><circle cx="15" cy="17.4" r="1.6" fill="#d6402b"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:32%;--y:20%;--d:0.5s;--k:2s"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="#fff" stroke="#5b6b82" stroke-width="1.2"/><path d="M5 5h14a2 2 0 0 1 2 2v2.5H3V7a2 2 0 0 1 2-2z" fill="#e2483d"/><path d="M12 19s-4-2.4-4-5a2 2 0 0 1 4-.7 2 2 0 0 1 4 .7c0 2.6-4 5-4 5z" fill="#e2483d"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:68%;--y:20%;--d:0.7s;--k:2.15s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="#1e9e5a"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-task" aria-hidden="true" style="--x:80%;--y:30%;--d:0.9s;--k:2.3s"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4v15H6z" fill="#fff" stroke="#5b6b82" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 11h6M9 14h6M9 17h4" stroke="#176be8" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="ok">&#10003;</span></span>
+          <span class="pa-cap" aria-hidden="true">Your AI twin. Let Axon do it.</span>
+        </span>
+        <span class="body"><strong>Axon Digital Twin</strong><span>An AI twin of you. It handles the calls and digital chores you don’t want to do, like ordering the pizza or calling a friend to set up a dinner date. Let Axon do it.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/patient-education.html">
-        <span class="art"><img src="/portfolio/assets/cards/patient-education.png?v=4" alt="A doctor holding a pamphlet with a QR code and the Axon orb"></span>
-        <span class="body"><strong>Axon AI Patient Education</strong><span>A patient scans the pamphlet and asks basic questions about that procedure. It does not diagnose.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/patient-education.png?v=5" alt="A doctor holding a pamphlet with a QR code and the Axon orb"></span>
+        <span class="body"><strong>Axon AI Patient Education</strong><span>Medical procedures are stressful. Hand patients the usual pamphlet with a QR code on the back. They scan it and ask Axon their questions. It never gives medical advice or goes beyond what it’s programmed to do. Fewer callbacks to the office, and less stress for the patient.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/product-instructions.html">
-        <span class="art"><img src="/portfolio/assets/cards/product-instructions.png?v=4" alt="A product box with a QR code and the Axon orb"></span>
-        <span class="body"><strong>Axon AI Product Instructions</strong><span>Scan the code on the box. The AI walks you through putting the product together or using it.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/product-instructions.png?v=5" alt="A product box with a QR code and the Axon orb"></span>
+        <span class="body"><strong>Axon AI Product Instructions</strong><span>A hundred pieces and confusing directions? Axon is the teacher you can talk to while you build it. Don’t know a part? Snap a picture and upload it. Each one is built for that brand, with guardrails to stay on that product.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/grocery-shopping.html">
-        <span class="art"><img src="/portfolio/assets/cards/grocery-shopping.png?v=4" alt="A shopper in the produce aisle with the Axon orb"></span>
-        <span class="body"><span class="kicker">Grocery example · Dierbergs</span><strong>Grocery Shopping</strong><span>One example of Axon helping a shopper. At Dierbergs it talks through the choices, fills the cart, and checks out.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/grocery-shopping.png?v=5" alt="A shopper in the produce aisle with the Axon orb"></span>
+        <span class="body"><span class="kicker">Grocery example · Dierbergs</span><strong>Grocery Shopping</strong><span>Tell Axon what you want. It shows the choices. Say “that one” and it goes in the cart. Ask for a unique Asian meal and it finds recipes and gets the ingredients. Short on money? It picks store brands. Ask for today’s meat specials and it finds them. You just confirm checkout and choose delivery.</span></span>
+      </a>
+      <a class="card" href="/portfolio/projects/siteeye-360.html">
+        <span class="art"><img src="/portfolio/assets/cards/siteeye-360.png?v=5" alt="A paving crew at work on the job site"></span>
+        <span class="body"><strong>SiteEye 360 Live</strong><span>A tool for the day. It comes in on the truck, watches the job, and goes home at night. The owner watches live from the office, and the crew can ask the AI how the owner wants the work done.</span></span>
       </a>
     </div>
   </section>
@@ -173,11 +191,11 @@
     <h2 id="testing">Testing</h2>
     <div class="grid two">
       <a class="card" href="/portfolio/projects/dna-answers.html">
-        <span class="art"><img src="/portfolio/assets/cards/dna-answers.png?v=4" alt="A father kissing his baby with a DNA strand behind them"></span>
+        <span class="art"><img src="/portfolio/assets/cards/dna-answers.png?v=5" alt="A father kissing his baby with a DNA strand behind them"></span>
         <span class="body"><strong>DNA Paternity Testing + Axon AI</strong><span>A legal test, a home test, and a prenatal test. The AI answers basic questions about the test itself.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/std-sti-testing.html">
-        <span class="art"><img src="/portfolio/assets/cards/std-sti-testing.png?v=4" alt="A couple with the Axon AI shield"></span>
+        <span class="art"><img src="/portfolio/assets/cards/std-sti-testing.png?v=5" alt="A couple with the Axon AI shield"></span>
         <span class="body"><strong>Confidential STD/STI Testing</strong><span>A person calls, then goes to Quest Diagnostics or Labcorp. Results are usually back in a day or two.</span></span>
       </a>
     </div>
@@ -186,12 +204,16 @@
     <h2 id="inventions">Inventions and products</h2>
     <div class="grid">
       <a class="card" href="/portfolio/projects/pre-de-icer.html">
-        <span class="art"><img src="/portfolio/assets/cards/pre-de-icer.png?v=4" alt="PRE DE-ICER spray bottle"></span>
-        <span class="body"><strong>PRE DE-ICER</strong><span>Spray it on before the storm. Ice does not bond to the surface, so it wipes or slides off.</span></span>
+        <span class="art"><img src="/portfolio/assets/cards/pre-de-icer.png?v=5" alt="PRE DE-ICER spray bottle"></span>
+        <span class="body"><strong>PRE DE-ICER</strong><span>Spray it on before the storm. Ice does not bond to the surface, so it wipes or slides off. A thicker commercial grade is made for trucking, boats, roofs, and roads, especially bridges and overpasses in black ice, sprayed on by the orange road trucks.</span></span>
       </a>
       <a class="card" href="/portfolio/projects/no-more-boo-boos.html">
-        <span class="art"><img src="/portfolio/assets/cards/no-more-boo-boos.png?v=4" alt="A blue koala bandage on a child arm"></span>
+        <span class="art"><img src="/portfolio/assets/cards/no-more-boo-boos.png?v=6" alt="A blue koala bandage on a child’s arm"></span>
         <span class="body"><strong>No More Boo-Boos</strong><span>It goes on like a regular bandage. Warm water dissolves it, so it does not have to be ripped off the skin. An animal shows in the bandage.</span></span>
+      </a>
+      <a class="card" href="/portfolio/projects/ronald-mcdonald-kitchen.html">
+        <span class="art"><img src="/portfolio/assets/cards/ronald-mcdonald-kitchen.png?v=5" alt="The Kids Kitchen logo"></span>
+        <span class="body"><strong>Ronald McDonald Kitchen</strong><span>Raise money for children’s hospitals, and give families a short, familiar menu in the cafeteria. This is Martin Simpson’s independent proposal. It has not been presented to McDonald’s or Ronald McDonald House Charities, and it is not a program they are running.</span></span>
       </a>
     </div>
   </section>
