@@ -143,9 +143,9 @@
     .pa-cap{font-size:2.97cqw}
   }
   .art.vid{position:relative;width:100%;padding:0;border:0;cursor:pointer;font:inherit}
-  .vid-play{position:absolute;left:49%;top:50%;display:flex;width:clamp(40px,15%,58px);aspect-ratio:1;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,32,74,.75);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%);transition:transform .2s,background .2s}
-  .vid-play svg{width:50%;height:50%;fill:#fff}
-  .vcard:hover .vid-play,.art.vid:focus-visible .vid-play{background:#176be8;transform:translate(-50%,-50%) scale(1.12)}
+  .vid-play{position:absolute;right:3%;bottom:8%;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(10,32,74,.55);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;transition:transform .2s,background .2s}
+  .vid-play svg{width:12px;height:12px;fill:#fff}
+  .vcard:hover .vid-play,.art.vid:focus-visible .vid-play{background:#176be8;transform:scale(1.08)}
   .vid-lab{position:absolute;left:50%;bottom:7%;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(10,32,74,.25);color:#0a204a;font-size:11px;font-weight:800;white-space:nowrap;transform:translateX(-50%)}
   .art.vid:focus-visible{outline:3px solid #176be8;outline-offset:-3px}
   .vcard .body{flex:1;color:#0a204a;text-decoration:none}
@@ -221,7 +221,7 @@
       <div class="card vcard">
         <button type="button" class="art vid" data-video="/portfolio/videos/axon-websites.mp4" aria-label="Play the Axon AI for Websites commercial">
           <img src="/portfolio/assets/cards/axon-websites-commercial.jpg?v=1" alt="The Axon AI for Websites commercial: a presenter beside an existing company website">
-          <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg></span>
+          <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>Play</span>
         </button>
         <a class="body" href="/portfolio/projects/axon-websites.html"><strong>Axon AI for Websites</strong><span class="txt"><span class="sn" style="--i:0">Make Axon part of the website you already have, with almost no changes to your code.</span> <span class="sn" style="--i:1">It isn’t a chatbot or an AI assistant.</span> <span class="sn" style="--i:2">It looks like your company has its own AI.</span> <span class="sn" style="--i:3">We enhance your branding and work behind the curtain, so you shine.</span></span></a>
       </div>
