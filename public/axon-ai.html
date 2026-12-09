@@ -15,6 +15,9 @@
     font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     overflow:hidden;
     -webkit-font-smoothing:antialiased;
+    --d:min(72vw,52vh,440px);
+    --side:min(30vw,340px);
+    --whyw:min(32vw,360px);
   }
   .mark img{display:inline-block;height:clamp(30px,4.6vw,46px);width:auto;vertical-align:top}
   .mark sup{display:inline-block;vertical-align:top;margin-left:3px;font-size:clamp(11px,1.2vw,14px);font-weight:700;letter-spacing:0;line-height:1;color:#0f1b33}
@@ -30,7 +33,7 @@
   }
   #orb{
     appearance:none;border:0;padding:0;cursor:pointer;background:transparent;
-    width:min(72vw,52vh,440px);aspect-ratio:1;border-radius:50%;
+    width:var(--d);aspect-ratio:1;border-radius:50%;
     -webkit-tap-highlight-color:transparent;
   }
   #orb{position:relative;transform:scale(calc(1 + var(--lvl,0) * .05));transition:transform .08s linear}
@@ -78,8 +81,8 @@
   /* Text panel — grows out of the orb */
   .text{
     position:fixed;z-index:4;display:flex;flex-direction:column;gap:10px;
-    width:min(30vw,340px);max-height:min(58vh,440px);
-    left:max(24px,calc(50% - min(36vw,26vh,220px) - min(30vw,340px) - 40px));
+    width:var(--side);max-height:min(58vh,440px);
+    left:max(24px,calc(50% - var(--d) / 2 - var(--side) - 40px));
     top:50%;transform:translateY(-50%) scale(.86);transform-origin:right center;
     opacity:0;pointer-events:none;
     transition:opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1);
@@ -107,8 +110,8 @@
 
   /* Files — grows out of the orb on the right */
   .files{
-    position:fixed;z-index:4;width:min(30vw,340px);max-height:min(58vh,440px);overflow:auto;
-    right:max(24px,calc(50% - min(36vw,26vh,220px) - min(30vw,340px) - 40px));
+    position:fixed;z-index:4;width:var(--side);max-height:min(58vh,440px);overflow:auto;
+    right:max(24px,calc(50% - var(--d) / 2 - var(--side) - 40px));
     top:50%;transform:translateY(-50%) scale(.86);transform-origin:left center;
     opacity:0;pointer-events:none;
     background:#fff;border:1px solid #e3e1dc;border-radius:16px;box-shadow:0 10px 30px rgba(15,27,51,.08);
@@ -129,8 +132,8 @@
 
   /* Why Axon — slides out of the orb on the right */
   .why{
-    position:fixed;z-index:4;width:min(32vw,360px);max-height:min(70vh,560px);overflow:auto;
-    right:max(24px,calc(50% - min(36vw,26vh,220px) - min(32vw,360px) - 36px));
+    position:fixed;z-index:4;width:var(--whyw);max-height:min(70vh,560px);overflow:auto;
+    right:max(24px,calc(50% - var(--d) / 2 - var(--whyw) - 36px));
     top:50%;transform:translateY(-50%) translateX(-24px) scale(.72);transform-origin:left center;
     opacity:0;pointer-events:none;
     background:#fff;border:1px solid #e3e1dc;border-radius:16px;box-shadow:0 10px 30px rgba(15,27,51,.08);
@@ -177,7 +180,7 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     transition:opacity .7s ease;
   }
-  .intro img{width:min(100vw,1100px,calc((100vh - 150px) * 1.78));display:block;
+  .intro img{width:min(100vw,1700px,calc((100vh - 140px) * 1.7));display:block;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 90%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 90%,transparent);
     -webkit-mask-composite:source-in;mask-composite:intersect}
@@ -193,6 +196,11 @@
   body.started .intro{opacity:0;pointer-events:none}
   body:not(.started) .mark,body:not(.started) .dots{visibility:hidden}
 
+  @media (min-width:1680px){
+    body{--d:min(40vw,58vh,820px);--side:min(22vw,460px);--whyw:min(26vw,520px)}
+    .text,.files{max-height:min(64vh,640px)}
+    .why{max-height:min(76vh,760px)}
+  }
   @media (max-width:860px){
     .text{
       left:16px;right:16px;width:auto;top:auto;bottom:70px;

@@ -154,6 +154,11 @@ footer{padding:34px 0 46px;border-top:1px solid var(--line);color:var(--muted);f
 .tabmock .panel p{margin:0 0 8px;color:#41454c;font-size:15px}
 .tabmock .panel small{color:#9aa0a8}
 
+@media (min-width:1680px){
+  .orbart.logo{max-width:min(1560px,70vw)}
+  #commercial .wrap{width:min(1400px,86vw)}
+  #commercial .media{max-width:100%}
+}
 @media(max-width:820px){
   .tabmock .panel{grid-template-columns:1fr}
   .hero .grid,.split{grid-template-columns:1fr}
