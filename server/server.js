@@ -2054,7 +2054,9 @@ app.post('/api/live', async (req, res) => {
       }))
     const start = past.length
       ? 'The visitor paused and came back. Do not greet again and do not repeat the opening. Wait quietly and listen.'
-      : `Greet the visitor now in English. Say this whole opening once, warmly, then stop and listen: "${greeting}"`
+      : source === 'dnafil'
+        ? `Greet the visitor now in Filipino. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`
+        : `Greet the visitor now in English. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`
 
     const response = await fetch('https://api.openai.com/v1/live/sessions', {
       method: 'POST',
@@ -2812,23 +2814,18 @@ app.post('/api/chatgpt/session', async (req, res) => {
       body: JSON.stringify({
         session: {
           model: 'gpt-live-1.2',
-          instructions: [
+          instructions: liveVoiceInstructions([
             'You are the AI team member for CorvetteParts.com, talking live with a visitor on this website.',
             'You are a fully functional conversational AI brain for CorvetteParts.com.',
-            'If asked who you are, say you are CorvetteParts.com’s AI team member, a fully functional conversational AI brain.',
-            'Speak English. Sound natural and relaxed, like a normal conversation.',
-            'Keep answers short unless they ask for detail.',
-            'Do not repeat yourself. Do not restart a sentence you already finished.',
-            'If they cut in, stop and answer what they just said.',
-            'If you need current facts, a lookup, or harder reasoning, ask the backend and then say the answer out loud.'
-          ].join(' '),
-          audio: { output: { voice: 'marin' } },
+            'If asked who you are, say you are CorvetteParts.com’s AI team member, a fully functional conversational AI brain.'
+          ].join('\n')),
+          audio: { output: { voice: LIVE_VOICE } },
           delegation: {
             type: 'responses',
             responses: {
-              model: 'gpt-6.2-sol',
-              instructions: 'You are the research backend for CorvetteParts.com’s AI team member. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.',
-              reasoning: { effort: 'low' },
+              model: BRAIN_MODEL,
+              instructions: backendInstructions('You are the research backend for CorvetteParts.com’s AI team member. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.'),
+              reasoning: { effort: 'medium' },
               tools: hostedTools({ webSearch: true, vectorStoreIds: fileSearchStore.vectorStoreIds() }),
               tool_choice: 'auto'
             }

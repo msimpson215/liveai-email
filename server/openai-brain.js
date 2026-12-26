@@ -25,24 +25,41 @@ export function extractResponseText(data) {
 }
 
 export function liveVoiceInstructions(fullPrompt) {
-  const identity = String(fullPrompt || '')
+  const prompt = String(fullPrompt || '')
+  const identity = prompt
     .split('\n')
     .map((line) => line.trim())
-    .find((line) => line.length > 20) || 'You are a spoken AI team member.'
+    .find((line) => line.length > 20) || 'You are a calm, friendly voice assistant.'
+  const filipino = /ALWAYS SPEAK FILIPINO/i.test(prompt)
+  const language = filipino
+    ? 'Speak Filipino (Tagalog). Natural Taglish is fine when the caller mixes in English words.'
+    : 'Speak English.'
   return `${identity}
+${language}
+Speak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful.
+If the user is frustrated, acknowledge it briefly and focus on the next helpful step.
 
-Speak English. Keep spoken replies short and natural.
+Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.
 
-Backchannel policy: Use brief listening acknowledgments.
-
-Interruption policy: Stop speaking when interrupted and listen.
+Interruption policy: Stop speaking when the user interrupts. Listen to what they say.
 
 Delegation policy:
-Backend tools: live web search, file search over uploaded documents, long-term memory, and the full business facts and rules held by the backend.
-Delegate to the backend when: the visitor asks for facts, prices, files, memory, current events, product details, or any answer that needs lookup or the stored business rules.
-Do not delegate to the backend when: greeting, a brief clarification, or repeating something already answered in this conversation.
+Backend tools:
+- Web search: look up current facts.
+- File search: read uploaded documents.
+- Memory: use what this visitor already told us.
+- Business facts: use the stored rules and details for this site.
 
-The backend returns the facts. You say them in a natural spoken voice.`
+Delegate to the backend when:
+- The request needs a backend capability or careful reasoning.
+- A correction changes the work already requested.
+
+Do not delegate when:
+- You can answer from the conversation or a still-current result.
+- You need a brief clarification to understand the request.
+
+Delegate to the backend before giving an answer that depends on backend work.
+Do not guess the result while waiting.`
 }
 
 export function backendInstructions(fullPrompt) {
