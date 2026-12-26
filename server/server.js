@@ -2826,7 +2826,7 @@ app.post('/api/axon-ai/live', async (req, res) => {
   }
 })
 
-/** Public ChatGPT demo: GPT-Live 1.2 talking, GPT-6.2 Sol thinking. */
+/** Public CorvetteParts.com AI team member demo: GPT-Live 1.2 talking, GPT-6.2 Sol thinking. */
 app.post('/api/chatgpt/session', async (req, res) => {
   res.set('Cache-Control', 'no-store')
   if (!hasApiKey()) return res.status(503).json({ error: 'OPENAI_API_KEY is not set on the server.' })
@@ -2843,7 +2843,9 @@ app.post('/api/chatgpt/session', async (req, res) => {
         session: {
           model: 'gpt-live-1.2',
           instructions: [
-            'You are ChatGPT, talking live with a person on this website.',
+            'You are the AI team member for CorvetteParts.com, talking live with a visitor on this website.',
+            'You are a fully functional conversational AI brain for CorvetteParts.com.',
+            'If asked who you are, say you are CorvetteParts.com’s AI team member, a fully functional conversational AI brain.',
             'Speak English. Sound natural and relaxed, like a normal conversation.',
             'Keep answers short unless they ask for detail.',
             'Do not repeat yourself. Do not restart a sentence you already finished.',
@@ -2855,7 +2857,7 @@ app.post('/api/chatgpt/session', async (req, res) => {
             type: 'responses',
             responses: {
               model: 'gpt-6.2-sol',
-              instructions: 'You are ChatGPT. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.',
+              instructions: 'You are the research backend for CorvetteParts.com’s AI team member. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.',
               reasoning: { effort: 'low' },
               tools: [{ type: 'web_search' }],
               tool_choice: 'auto'
@@ -2868,13 +2870,13 @@ app.post('/api/chatgpt/session', async (req, res) => {
     const data = await response.json().catch(() => ({}))
     if (!response.ok || !data.transport || !data.transport.sdp) {
       const message = data && data.error && data.error.message
-      console.error('ChatGPT live session failed:', response.status, message || 'no sdp')
-      return res.status(502).json({ error: message || 'ChatGPT voice could not start.' })
+      console.error('AI team member live session failed:', response.status, message || 'no sdp')
+      return res.status(502).json({ error: message || 'The AI team member could not start.' })
     }
     res.status(201).json({ session: data.session, transport: data.transport })
   } catch (error) {
-    console.error('ChatGPT live session failed:', error.message)
-    res.status(502).json({ error: 'ChatGPT voice could not start.' })
+    console.error('AI team member live session failed:', error.message)
+    res.status(502).json({ error: 'The AI team member could not start.' })
   }
 })
 

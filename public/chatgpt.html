@@ -50,14 +50,14 @@
   <nav>
     <a href="#parts">Parts</a>
     <a href="#about">About</a>
-    <button type="button" class="tab" id="chatgpt-tab">ChatGPT</button>
+    <button type="button" class="tab" id="chatgpt-tab">AI Team Member</button>
   </nav>
 </header>
 <main>
   <h1>Corvette parts, still on this site.</h1>
-  <p class="lead">Click the ChatGPT tab. Stay here. Talk, and it talks back.</p>
-  <div class="card" id="parts">This is a stand-in for the real CorvetteParts.com pages. The ChatGPT tab is the only thing that matters on this demo.</div>
-  <div class="card" id="about">Voice is GPT-Live 1.2. Thinking is GPT-6.2. You never leave this website.</div>
+  <p class="lead">Click AI Team Member. Stay here. Talk with CorvetteParts.com’s AI team member, a fully functional conversational AI brain.</p>
+  <div class="card" id="parts">This is a stand-in for the real CorvetteParts.com pages. The AI team member is a fully functional conversational AI brain on this website.</div>
+  <div class="card" id="about">This is CorvetteParts.com’s AI team member. It is a fully functional conversational AI brain. You never leave this website.</div>
 </main>
 
 <div id="talk" aria-live="polite">
@@ -85,7 +85,7 @@ function setStatus(text) { statusEl.textContent = text; }
 function addLine(who, text) {
   const el = document.createElement('div');
   el.className = who;
-  el.textContent = (who === 'you' ? 'You: ' : 'ChatGPT: ') + text;
+  el.textContent = (who === 'you' ? 'You: ' : 'AI Team Member: ') + text;
   logEl.appendChild(el);
   logEl.scrollTop = logEl.scrollHeight;
   return el;
@@ -156,12 +156,12 @@ async function startTalk() {
         ready = true;
         starting = false;
         document.body.classList.add('live');
-        setStatus('Listening. Talk like you would in ChatGPT.');
+        setStatus('Listening. Talk with the AI team member.');
         dc.send(JSON.stringify({
           type: 'session.commentary.append',
           event_id: 'hello_1',
           delegation_id: null,
-          content: 'Say a short hello, then wait. One sentence only.'
+          content: 'Say a short hello as CorvetteParts.com’s AI team member, a fully functional conversational AI brain, then wait. One sentence only.'
         }));
         return;
       }
@@ -174,9 +174,9 @@ async function startTalk() {
       }
       if (msg.type === 'session.output_transcript.delta' && msg.delta) {
         if (!aiLine) aiLine = addLine('ai', '');
-        aiLine.textContent = 'ChatGPT: ' + (aiLine.textContent.replace(/^ChatGPT: /, '') + msg.delta);
+        aiLine.textContent = 'AI Team Member: ' + (aiLine.textContent.replace(/^AI Team Member: /, '') + msg.delta);
         youLine = null;
-        setStatus('ChatGPT is talking.');
+        setStatus('The AI team member is talking.');
         return;
       }
       if (msg.type === 'session.closed') {
@@ -194,7 +194,7 @@ async function startTalk() {
       body: JSON.stringify({ sdp: conn.localDescription.sdp })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'ChatGPT voice could not start.');
+    if (!response.ok) throw new Error(data.error || 'The AI team member could not start.');
     await conn.setRemoteDescription({ type: 'answer', sdp: data.transport.sdp });
   } catch (error) {
     teardown();
