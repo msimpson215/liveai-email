@@ -123,6 +123,7 @@ body[data-state="speaking"] #orb{animation:pulse 1.3s ease-in-out infinite}
 </style>
 </head>
 <body data-state="idle">
+<script src="/axon-live-bridge.js"></script>
 
   <section class="hero">
     <div class="brand">
@@ -246,7 +247,7 @@ async function connectVoice(){
 
   const offer=await pc.createOffer();
   await pc.setLocalDescription(offer);
-  const sdpResp=await fetch('https://api.openai.com/v1/realtime?model='+encodeURIComponent(data.model||'gpt-realtime'),{
+  const sdpResp=await fetch('https://api.openai.com/v1/realtime/calls',{
     method:'POST',
     body:offer.sdp,
     headers:{Authorization:'Bearer '+key,'Content-Type':'application/sdp'}

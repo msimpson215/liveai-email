@@ -132,7 +132,7 @@
       send({ type: 'session.update', session: { type: 'realtime', audio: {
         input: {
           noise_reduction: { type: 'far_field' },
-          transcription: { model: 'gpt-4o-mini-transcribe' },
+          transcription: { model: 'gpt-live-transcribe' },
           turn_detection: { type: 'semantic_vad', eagerness: 'high',
             interrupt_response: false, create_response: false }
         },

@@ -143,6 +143,7 @@ body.noisy #textPanel .note{display:block;}
 </style>
 </head>
 <body class="idle">
+<script src="/axon-live-bridge.js"></script>
 <div id="bgWrap"><div id="bg"></div></div>
 <div id="outreachPage" aria-hidden="true">
   <div class="a1Mark">A1</div>
@@ -523,7 +524,7 @@ function hurryUp(){
   hurried=true;
   try{
     if(dc&&dc.readyState==='open')dc.send(JSON.stringify({type:'session.update',session:{type:'realtime',audio:{
-      input:{noise_reduction:{type:'far_field'},transcription:{model:'gpt-4o-mini-transcribe'},
+      input:{noise_reduction:{type:'far_field'},transcription:{model:'gpt-live-transcribe'},
         turn_detection:{type:'semantic_vad',eagerness:'high',interrupt_response:false,create_response:false}},
       output:{voice:sessionVoice}
     }}}));

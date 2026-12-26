@@ -43,6 +43,7 @@ body.active .orb{
 </style>
 </head>
 <body>
+<script src="/axon-live-bridge.js"></script>
 <div class="orb" id="orb" role="button" tabindex="0"></div>
 <script src="/axon-voice.js"></script>
 <script>
@@ -77,10 +78,10 @@ async function toggle(){
     dc.addEventListener('open',function(){if(AxonVoice.hasHistory())return;try{dc.send(JSON.stringify({type:'response.create'}));}catch(e){}});
     const offer=await pc.createOffer();
     await pc.setLocalDescription(offer);
-    const model=data.model||'gpt-4o-realtime-preview-2024-12-17';
-    const sdp=await fetch('https://api.openai.com/v1/realtime?model='+encodeURIComponent(model),{
+    const key=data.value||(data.client_secret&&data.client_secret.value);
+    const sdp=await fetch('https://api.openai.com/v1/realtime/calls',{
       method:'POST',body:offer.sdp,
-      headers:{Authorization:'Bearer '+data.client_secret.value,'Content-Type':'application/sdp'}
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/sdp'}
     });
     if(!sdp.ok)throw new Error('sdp');
     await pc.setRemoteDescription({type:'answer',sdp:await sdp.text()});

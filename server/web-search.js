@@ -49,7 +49,7 @@ export async function webSearch(query, opts) {
     return { ok: false, summary: 'Web search is not configured on the server.', sources: [] }
   }
 
-  const model = opts.model || process.env.OPENAI_WEB_SEARCH_MODEL || 'gpt-4o-mini'
+  const model = 'gpt-6.2-sol'
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {

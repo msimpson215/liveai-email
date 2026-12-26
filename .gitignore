@@ -1,5 +1,6 @@
 data/joe-knowledge/*
 !data/joe-knowledge/.gitkeep
+data/file-search.json
 data/joe-memory/*
 !data/joe-memory/.gitkeep
 data/founder-files/*

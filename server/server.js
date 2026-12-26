@@ -16,6 +16,16 @@ import * as manuals from './manuals.js'
 import { CONCEPTS as SABC_CONCEPTS } from './sabc-questions.js'
 import { directImageUrl, refuseInternal } from './image-links.js'
 import { webSearch, WEB_SEARCH_TOOL } from './web-search.js'
+import {
+  LIVE_MODEL,
+  BRAIN_MODEL,
+  LIVE_VOICE,
+  brainRespond,
+  hostedTools,
+  liveVoiceInstructions,
+  backendInstructions
+} from './openai-brain.js'
+import * as fileSearchStore from './file-search-store.js'
 import { ASK_TOPICS, topicKey, topicInstructions } from './ask-topics.js'
 import { martyCvInstructions } from './marty-cv.js'
 import { resolvePresentation, presentationInstructions } from './cv-presentations.js'
@@ -26,7 +36,7 @@ dotenv.config()
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
-app.use(express.json())
+app.use(express.json({ limit: '256kb' }))
 /**
  * A Render service named thinkshift-… (or SITE_HOME=thinkshift) opens straight
  * onto the ThinkShift demo. Everything else on that service still works.
@@ -342,25 +352,22 @@ app.get(['/cv2', '/cv/2', '/cv/2/'], (_req, res) => {
   res.redirect(302, '/cv2/')
 })
 
-const REALTIME_MODEL = process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime'
-const REALTIME_VOICE = 'coral'
+const REALTIME_MODEL = LIVE_MODEL
+const REALTIME_VOICE = LIVE_VOICE
 
-// Cost tiers. Light/Moderate run the cheaper realtime model; Advanced uses the
-// full one. Text answers follow the same tier so a Light day stays inexpensive.
+// Every tier uses GPT-Live-1.2 for voice and GPT-6.2 Sol for text.
 const TIERS = {
   light: {
-    realtime: process.env.OPENAI_REALTIME_MINI || 'gpt-realtime-mini',
-    chat: process.env.OPENAI_CHAT_LIGHT || 'gpt-4o-mini'
+    realtime: LIVE_MODEL,
+    chat: BRAIN_MODEL
   },
-  // Default tier keeps the full realtime model so the voice never changes
-  // between an ordinary session and an Advanced one.
   moderate: {
-    realtime: REALTIME_MODEL,
-    chat: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini'
+    realtime: LIVE_MODEL,
+    chat: BRAIN_MODEL
   },
   advanced: {
-    realtime: REALTIME_MODEL,
-    chat: process.env.OPENAI_CHAT_ADVANCED || 'gpt-4o'
+    realtime: LIVE_MODEL,
+    chat: BRAIN_MODEL
   }
 }
 
@@ -1657,7 +1664,7 @@ const VALID_SOURCES = new Set(Object.keys(PRODUCT_PROFILES))
 
 // Open general brains get live web search. Product demos (A1 asphalt, SiteEye,
 // etc.) and the patient guide stay locked to their script — no browsing.
-const OPEN_WEB_SOURCES = new Set(['qb', 'axon'])
+const OPEN_WEB_SOURCES = new Set(['qb', 'axon', 'web', 'email', 'ask', 'manual', 'guides', 'sabc', 'twin', 'marty', 'score', 'stresstest', 'dnafil'])
 
 function sanitizeRecipientName(value) {
   const cleaned = String(value || '')
@@ -1782,28 +1789,14 @@ async function rememberTurns(turns, source = 'session', person = 'joe') {
   let summary = ''
   if (hasApiKey()) {
     try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-          temperature: 0.2,
-          messages: [
-            {
-              role: 'system',
-              content: `Summarize this conversation with ${label} for ${label}'s own long-term Axon memory bank. Write 2–5 dense sentences covering: preferences, decisions, facts, what they asked for, and anything to recall months later. No greeting fluff. Third person ("${label} asked…"). Max ${joeMemory.MAX_SUMMARY_CHARS} characters.`
-            },
-            { role: 'user', content: transcript }
-          ]
-        })
+      const result = await brainRespond({
+        apiKey: process.env.OPENAI_API_KEY,
+        instructions: `Summarize this conversation with ${label} for ${label}'s own long-term Axon memory bank. Write 2–5 dense sentences covering: preferences, decisions, facts, what they asked for, and anything to recall months later. No greeting fluff. Third person ("${label} asked…"). Max ${joeMemory.MAX_SUMMARY_CHARS} characters.`,
+        input: transcript,
+        effort: 'low',
+        maxOutputTokens: 400
       })
-      const data = await response.json()
-      if (response.ok) {
-        summary = data.choices?.[0]?.message?.content?.trim() || ''
-      }
+      summary = result.text
     } catch { /* fall through */ }
   }
   if (!summary) {
@@ -1856,26 +1849,14 @@ async function maybeRollupOlderMonths(person = 'joe') {
     let text = ''
     if (hasApiKey()) {
       try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-            temperature: 0.2,
-            messages: [
-              {
-                role: 'system',
-                content: `Create a monthly memory digest of ${label}'s Axon conversations for ${month}. 4–8 dense sentences: lasting prefs, facts, decisions, recurring asks. Third person. Max ${joeMemory.MAX_SUMMARY_CHARS} chars.`
-              },
-              { role: 'user', content: blob }
-            ]
-          })
+        const result = await brainRespond({
+          apiKey: process.env.OPENAI_API_KEY,
+          instructions: `Create a monthly memory digest of ${label}'s Axon conversations for ${month}. 4–8 dense sentences: lasting prefs, facts, decisions, recurring asks. Third person. Max ${joeMemory.MAX_SUMMARY_CHARS} chars.`,
+          input: blob,
+          effort: 'low',
+          maxOutputTokens: 400
         })
-        const data = await response.json()
-        if (response.ok) text = data.choices?.[0]?.message?.content?.trim() || ''
+        text = result.text
       } catch { /* ignore */ }
     }
     if (!text) {
@@ -1980,8 +1961,9 @@ app.get('/health', (_req, res) => {
   res.json({
     ok: hasApiKey(),
     openai_key_configured: hasApiKey(),
-    model: REALTIME_MODEL,
-    voice: REALTIME_VOICE
+    model: LIVE_MODEL,
+    backend: BRAIN_MODEL,
+    voice: LIVE_VOICE
   })
 })
 
@@ -2010,9 +1992,6 @@ app.get('/session', async (req, res) => {
     }
 
     const recipientName = sanitizeRecipientName(req.query.name)
-    // Pages that do their own turn gating pass gate=1. Everything else keeps the
-    // server's automatic reply-on-commit behaviour so older orbs still respond.
-    const gated = req.query.gate === '1'
     const tier = resolveTier(req.query.tier || req.query.mode)
     const timeOfDay = req.query.tod
     const topic = topicKey(req.query.t || req.query.topic)
@@ -2020,16 +1999,64 @@ app.get('/session', async (req, res) => {
       return res.status(400).json({ error: 'Unknown topic for this link.' })
     }
 
-    const instructions = await buildInstructionsAsync(source, {
+    res.json({
+      value: 'live-session',
+      live: true,
+      model: LIVE_MODEL,
+      backend: BRAIN_MODEL,
+      tier,
+      voice: LIVE_VOICE,
+      source,
       recipientName,
-      clinic: req.query.clinic,
-      topic,
-      code: req.query.code,
-      manual: req.query.m,
-      question: sanitizeRecipientName(req.query.q || req.query.question),
-      presentation: source === 'marty' ? resolvePresentation(req.query) : undefined
+      webSearch: true,
+      greeting: buildSpokenGreeting(source, { recipientName, timeOfDay })
     })
-    const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+  } catch (error) {
+    res.status(500).json({ error: 'API Failure' })
+  }
+})
+
+app.post('/api/live', async (req, res) => {
+  res.set('Cache-Control', 'no-store')
+  if (!hasApiKey()) return res.status(503).json({ error: 'The voice is not set up on the server.' })
+  const sdp = String((req.body && req.body.sdp) || '')
+  if (!sdp.trim() || sdp.length > 64 * 1024) return res.status(400).json({ error: 'Bad connection offer.' })
+
+  try {
+    const raw = String(req.body.src || 'web').toLowerCase()
+    const source = VALID_SOURCES.has(raw) ? raw : 'web'
+    const overBudget = checkQrBudget(source, req)
+    if (overBudget) return res.status(429).json({ error: 'Busy right now.' })
+
+    const recipientName = sanitizeRecipientName(req.body.name)
+    const timeOfDay = req.body.tod
+    const topic = topicKey(req.body.t || req.body.topic)
+    if (source === 'ask' && !topic) {
+      return res.status(400).json({ error: 'Unknown topic for this link.' })
+    }
+
+    const fullPrompt = await buildInstructionsAsync(source, {
+      recipientName,
+      clinic: req.body.clinic,
+      topic,
+      code: req.body.code,
+      manual: req.body.m,
+      question: sanitizeRecipientName(req.body.q || req.body.question),
+      presentation: source === 'marty' ? resolvePresentation(req.body) : undefined
+    })
+    const greeting = buildSpokenGreeting(source, { recipientName, timeOfDay })
+    const past = (Array.isArray(req.body.history) ? req.body.history.slice(-12) : [])
+      .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string' && m.text.trim())
+      .map(m => ({
+        type: 'message',
+        role: m.role,
+        content: [{ type: m.role === 'user' ? 'input_text' : 'output_text', text: m.text.slice(0, 1500) }]
+      }))
+    const start = past.length
+      ? 'The visitor paused and came back. Do not greet again and do not repeat the opening. Wait quietly and listen.'
+      : `Greet the visitor now in English. Say this whole opening once, warmly, then stop and listen: "${greeting}"`
+
+    const response = await fetch('https://api.openai.com/v1/live/sessions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -2037,93 +2064,39 @@ app.get('/session', async (req, res) => {
       },
       body: JSON.stringify({
         session: {
-          type: 'realtime',
-          model: TIERS[tier].realtime,
-          instructions,
-          ...(OPEN_WEB_SOURCES.has(source) ? { tools: [WEB_SEARCH_TOOL] } : {}),
-          audio: {
-            input: {
-              // near_field, measured against the real service with a crowd
-              // recording playing: it halved what the room got transcribed
-              // (2 turns/5 words down to 1 turn/3 words) while hearing the
-              // caller BETTER (20 words up to 28). It is built to favour
-              // whoever is closest to the mic, which is the caller.
-              noise_reduction: { type: 'near_field' },
-              // Set here, not by a client session.update. A partial session.update
-              // from the browser drops audio.output.voice, which made the voice
-              // change between sessions.
-              // language is pinned deliberately. Left to guess, the transcriber
-              // picks a language from whatever scrap of audio it got — an
-              // interruption like "hold on" or a noise-clipped half word — and
-              // then the model answers in Spanish. Seen in the logs as
-              // transcripts coming back "П" and "Iskiprati."
-              // Tagalog brains pin `tl` so Filipino callers are heard correctly.
-              transcription: {
-                model: 'gpt-4o-mini-transcribe',
-                language: source === 'dnafil' ? 'tl' : 'en'
-              },
-              // HARD RULE for every brain: interrupt_response is ALWAYS false.
-              // A fart, wind gust, TV, or bar crowd must NEVER cancel Axon mid-sentence
-              // and make it "start over." ChatGPT's consumer app has a private audio
-              // stack we do not get; this is the Realtime-API setting that stops the
-              // demo-killer. Caller waits until Axon finishes, then talks (mic is also
-              // muted client-side while Axon speaks — see talk.html / siteeye-ai.html).
-              //
-              // create_response=false ("gated" pages only): the model must NOT answer
-              // every committed noise. A cough or a door slam used to be committed as
-              // a turn, and with nothing intelligible in it the model fell back to
-              // "Hello, how can I help you today?" — the restart people complain about.
-              // Gated pages read the transcript first and ask for a reply themselves
-              // only when a person actually said words.
-              // Measured against the real service with real audio:
-              //   eagerness low    quiet room: whole sentences.  LOUD ROOM: 17.6s
-              //                    to decide the caller finished — the orb just
-              //                    sits there saying "listening". Unusable.
-              //   eagerness high   loud room: 2.8s. But in a quiet room it chops
-              //                    people off mid-sentence ("The smooth planks.").
-              //   eagerness medium clean sentences in a quiet room, and far
-              //                    quicker than low when it is noisy.
-              // So: medium by default, and the page raises it to high on its own
-              // if a turn gets stuck, which is what a loud room actually causes.
-              turn_detection: {
-                type: 'semantic_vad',
-                eagerness: 'medium',
-                interrupt_response: false,
-                create_response: !gated
-              }
-            },
-            output: {
-              voice: REALTIME_VOICE
+          model: LIVE_MODEL,
+          instructions: liveVoiceInstructions(fullPrompt),
+          input: [...past, { type: 'message', role: 'developer', content: [{ type: 'input_text', text: start }] }],
+          delegation: {
+            type: 'responses',
+            responses: {
+              model: BRAIN_MODEL,
+              instructions: backendInstructions(fullPrompt),
+              reasoning: { effort: 'medium' },
+              tools: liveDelegationTools('web'),
+              tool_choice: 'auto'
             }
-          }
-        }
+          },
+          audio: { output: { voice: LIVE_VOICE } }
+        },
+        transport: { type: 'webrtc', sdp }
       })
     })
-
-    const data = await response.json()
-
-    if (!response.ok || data.error) {
-      const message = data.error?.message || 'OpenAI session creation failed'
-      return res.status(response.status || 502).json({ error: message })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !data.transport || !data.transport.sdp) {
+      console.error('Live session failed:', response.status, data && data.error && data.error.message)
+      return res.status(502).json({ error: 'The voice could not start.' })
     }
-
-    const value = data.value || data.client_secret?.value
-    if (!value) {
-      return res.status(502).json({ error: 'OpenAI did not return a session token.' })
-    }
-
-    res.json({
-      value,
-      model: TIERS[tier].realtime,
-      tier,
-      voice: REALTIME_VOICE,
-      source,
-      recipientName,
-      webSearch: OPEN_WEB_SOURCES.has(source),
-      greeting: buildSpokenGreeting(source, { recipientName, timeOfDay })
+    res.status(201).json({
+      session: data.session,
+      transport: data.transport,
+      greet: past.length ? null : start,
+      model: LIVE_MODEL,
+      backend: BRAIN_MODEL
     })
   } catch (error) {
-    res.status(500).json({ error: 'API Failure' })
+    console.error('Live session failed:', error.message)
+    res.status(502).json({ error: 'The voice could not start.' })
   }
 })
 
@@ -2289,31 +2262,23 @@ const uploadPages = multer({
 async function readPhotographedPage(file, pageNumber) {
   if (!hasApiKey()) throw new Error('The server has no OpenAI key, so it cannot read a photograph.')
   const dataUrl = `data:${file.mimetype || 'image/jpeg'};base64,${file.buffer.toString('base64')}`
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-      temperature: 0,
-      max_tokens: 3000,
-      messages: [{
-        role: 'user',
-        content: [
-          {
-            type: 'text',
-            text: `Transcribe this page of an instruction manual into plain text. Rules: every word, number, step number, part name, part letter, measurement, weight limit and warning, in the order they appear. Keep the original numbering exactly. Where a diagram is labelled, write the labels and say briefly what the diagram shows. Do not summarise, do not tidy up the wording, do not renumber, do not add anything that is not printed. If part of it is unreadable, write [unclear] rather than guessing. Output only the transcription.`
-          },
-          { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }
-        ]
-      }]
-    })
+  const result = await brainRespond({
+    apiKey: process.env.OPENAI_API_KEY,
+    instructions: 'Transcribe photographed instruction pages exactly. Output only the transcription.',
+    input: [{
+      role: 'user',
+      content: [
+        {
+          type: 'input_text',
+          text: 'Transcribe this page of an instruction manual into plain text. Rules: every word, number, step number, part name, part letter, measurement, weight limit and warning, in the order they appear. Keep the original numbering exactly. Where a diagram is labelled, write the labels and say briefly what the diagram shows. Do not summarise, do not tidy up the wording, do not renumber, do not add anything that is not printed. If part of it is unreadable, write [unclear] rather than guessing. Output only the transcription.'
+        },
+        { type: 'input_image', image_url: dataUrl }
+      ]
+    }],
+    effort: 'low',
+    maxOutputTokens: 3000
   })
-  const data = await response.json()
-  if (!response.ok) throw new Error(data?.error?.message || 'could not read that photo')
-  const text = data.choices?.[0]?.message?.content?.trim() || ''
+  const text = result.text
   return text ? `--- page ${pageNumber} ---\n${text}` : ''
 }
 
@@ -2597,9 +2562,16 @@ app.post('/api/axon-ai/read', upload.single('file'), async (req, res) => {
  * visitor can cut in at any moment. The browser sends its connection offer
  * here and the API key never leaves the server.
  */
-const LIVE_MODEL = process.env.OPENAI_LIVE_MODEL || 'gpt-live-1'
-const LIVE_VOICE = process.env.OPENAI_LIVE_VOICE || 'marin'
-const LIVE_BACKEND = process.env.OPENAI_LIVE_BACKEND || 'gpt-5.6-luna'
+const LIVE_BACKEND = BRAIN_MODEL
+
+function liveDelegationTools(brain) {
+  const tools = hostedTools({
+    webSearch: true,
+    vectorStoreIds: fileSearchStore.vectorStoreIds()
+  })
+  if (brain === 'aar') tools.push(...aarMonitor.MONITOR_TOOLS)
+  return tools
+}
 
 /** Which brain a page talks to. Anything unknown falls back to Axon AI. */
 const LIVE_BRAINS = {
@@ -2795,17 +2767,15 @@ app.post('/api/axon-ai/live', async (req, res) => {
       body: JSON.stringify({
         session: {
           model: LIVE_MODEL,
-          instructions: buildInstructions(brain, { timeOfDay, reviewListing, inboxDemo }),
+          instructions: liveVoiceInstructions(buildInstructions(brain, { timeOfDay, reviewListing, inboxDemo })),
           input: [...past, { type: 'message', role: 'developer', content: [{ type: 'input_text', text: start }] }],
           delegation: {
             type: 'responses',
             responses: {
               model: LIVE_BACKEND,
-              instructions: LIVE_BRAINS[brain].backend,
-              reasoning: { effort: 'low' },
-              tools: brain === 'aar'
-                ? [{ type: 'web_search' }, ...aarMonitor.MONITOR_TOOLS]
-                : [{ type: 'web_search' }],
+              instructions: backendInstructions(`${LIVE_BRAINS[brain].backend}\n\n${buildInstructions(brain, { timeOfDay, reviewListing, inboxDemo })}`),
+              reasoning: { effort: 'medium' },
+              tools: liveDelegationTools(brain),
               tool_choice: 'auto'
             }
           },
@@ -2859,7 +2829,7 @@ app.post('/api/chatgpt/session', async (req, res) => {
               model: 'gpt-6.2-sol',
               instructions: 'You are the research backend for CorvetteParts.com’s AI team member. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.',
               reasoning: { effort: 'low' },
-              tools: [{ type: 'web_search' }],
+              tools: hostedTools({ webSearch: true, vectorStoreIds: fileSearchStore.vectorStoreIds() }),
               tool_choice: 'auto'
             }
           }
@@ -2896,47 +2866,56 @@ app.post('/api/axon-ai/text', async (req, res) => {
   const system = `${buildInstructions(brain)}
 
 YOU ARE IN THE TEXT BOX NOW: the visitor is typing. Answer in writing, two to five sentences. Do not say the opening again and do not mention a time limit.${docs ? `\n\nFILES THE VISITOR UPLOADED — use only this text when they ask about them:\n${docs}` : ''}`
-  const chatMessages = [{ role: 'system', content: system }, ...messages]
   const aarRole = brain === 'aar' ? aarReview.roleForKey(req.body && req.body.reviewKey) : null
-  const payload = {
-    model: TIERS.advanced.chat,
-    messages: chatMessages,
-    max_tokens: 500
-  }
+  const tools = hostedTools({
+    webSearch: true,
+    vectorStoreIds: fileSearchStore.vectorStoreIds()
+  })
   if (aarRole) {
-    payload.tools = aarMonitor.MONITOR_TOOLS.map((t) => ({
-      type: 'function',
-      function: { name: t.name, description: t.description, parameters: t.parameters }
-    }))
-    payload.tool_choice = 'auto'
+    for (const tool of aarMonitor.MONITOR_TOOLS) {
+      tools.push({
+        type: 'function',
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.parameters
+      })
+    }
   }
   try {
+    let previousResponseId = null
+    let input = messages.map((m) => ({
+      role: m.role,
+      content: [{ type: m.role === 'user' ? 'input_text' : 'output_text', text: m.content }]
+    }))
     for (let round = 0; round < 3; round++) {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
+      const result = await brainRespond({
+        apiKey: process.env.OPENAI_API_KEY,
+        instructions: system,
+        input,
+        tools,
+        effort: 'medium',
+        maxOutputTokens: 700,
+        previousResponseId
       })
-      const data = await response.json().catch(() => ({}))
-      const msg = data && data.choices && data.choices[0] && data.choices[0].message
-      if (!response.ok || !msg) return res.status(502).json({ error: 'No answer just now. Try again.' })
-      const calls = msg.tool_calls || []
+      const calls = (result.data.output || []).filter((item) => item?.type === 'function_call')
       if (!calls.length || !aarRole) {
-        const reply = String(msg.content || '').trim()
+        const reply = String(result.text || '').trim()
         if (!reply) return res.status(502).json({ error: 'No answer just now. Try again.' })
+        rememberTurns(
+          [...messages.map((m) => ({ role: m.role, text: m.content })), { role: 'assistant', text: reply }],
+          'text'
+        ).catch(() => {})
         return res.json({ reply })
       }
-      payload.messages = payload.messages.concat(msg)
+      previousResponseId = result.id
+      input = []
       for (const call of calls) {
-        const args = (() => { try { return JSON.parse(call.function.arguments || '{}') } catch { return {} } })()
-        const out = await aarMonitor.handleTool(call.function.name, args, aarRole)
-        payload.messages.push({
-          role: 'tool',
-          tool_call_id: call.id,
-          content: JSON.stringify(out).slice(0, 8000)
+        const args = (() => { try { return JSON.parse(call.arguments || '{}') } catch { return {} } })()
+        const out = await aarMonitor.handleTool(call.name, args, aarRole)
+        input.push({
+          type: 'function_call_output',
+          call_id: call.call_id,
+          output: JSON.stringify(out).slice(0, 8000)
         })
       }
     }
@@ -3013,19 +2992,9 @@ async function writeSessionSummary(turns) {
     .slice(0, 12_000)
 
   if (!hasApiKey()) return null
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-      temperature: 0.3,
-      messages: [
-        {
-          role: 'system',
-          content: `Write up this conversation as a take-away summary for the founder who had it. They will read it a week from now with none of it fresh.
+  const result = await brainRespond({
+    apiKey: process.env.OPENAI_API_KEY,
+    instructions: `Write up this conversation as a take-away summary for the founder who had it. They will read it a week from now with none of it fresh.
 
 Use exactly these headings, each on its own line starting with "## ", and put short "- " bullets under them. No other formatting, no markdown bold, no preamble.
 
@@ -3041,15 +3010,12 @@ Rules:
 - Under "Guides to read", name the guides by title only, and only ones that came up.
 - Only what the conversation actually covered. Invent nothing, add no advice that wasn't discussed, and if a section has nothing real in it, write one bullet saying so.
 - No legal, tax or accounting instructions. If those came up, the bullet says to take it to a CPA or attorney.
-- Under 400 words total.`
-        },
-        { role: 'user', content: transcript }
-      ]
-    })
+- Under 400 words total.`,
+    input: transcript,
+    effort: 'medium',
+    maxOutputTokens: 900
   })
-  const data = await response.json()
-  if (!response.ok) throw new Error(data?.error?.message || 'summary failed')
-  return data.choices?.[0]?.message?.content?.trim() || null
+  return result.text || null
 }
 
 app.post('/api/founder/summary', async (req, res) => {
@@ -3423,6 +3389,9 @@ app.post('/api/brain/teach', upload.single('file'), async (req, res) => {
     }
     const text = await extractUploadedText(req.file)
     const saved = joeKnowledge.saveDoc(req.file.originalname, text)
+    try { await fileSearchStore.addTextDoc(saved.id, saved.name, text) } catch (error) {
+      console.error('File search upload failed:', error.message)
+    }
     res.json({
       ok: true,
       doc: saved,
@@ -3437,6 +3406,7 @@ app.delete('/api/brain/docs/:id', (req, res) => {
   res.set('Cache-Control', 'no-store')
   const ok = joeKnowledge.deleteDoc(req.params.id)
   if (!ok) return res.status(404).json({ ok: false, error: 'Doc not found.' })
+  fileSearchStore.removeDoc(req.params.id).catch(() => {})
   res.json({ ok: true })
 })
 
@@ -3462,38 +3432,23 @@ app.post('/api/addressed', async (req, res) => {
   if (!text) return res.json({ addressed: true, reason: 'empty' })
   if (!hasApiKey()) return res.json({ addressed: true, reason: 'no key' })
   try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 2500)
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_ADDRESSEE_MODEL || 'gpt-4o-mini',
-        temperature: 0,
-        max_tokens: 3,
-        messages: [
-          {
-            role: 'system',
-            content: `A microphone in a room picked up speech. Decide if it was spoken TO a voice assistant, or if it is background — a television, a radio, a podcast, or two other people talking to each other.
+    const timer = setTimeout(() => {}, 2500)
+    const result = await brainRespond({
+      apiKey: process.env.OPENAI_API_KEY,
+      instructions: `A microphone in a room picked up speech. Decide if it was spoken TO a voice assistant, or if it is background — a television, a radio, a podcast, or two other people talking to each other.
 
 Answer with one word: YES or NO.
 
 YES when it addresses an assistant: a question, a request, an answer to something the assistant asked, a greeting, an interruption like "hold on" or "wait", a short acknowledgement like "okay" or "yeah", or thanks.
 NO when it is clearly overheard: narration, dialogue between other people, advertising, news reading, sports commentary, song lyrics.
 
-When it could plausibly be either, answer YES.`
-          },
-          { role: 'user', content: text }
-        ]
-      })
+When it could plausibly be either, answer YES.`,
+      input: text,
+      effort: 'low',
+      maxOutputTokens: 16
     })
     clearTimeout(timer)
-    const data = await response.json()
-    const verdict = String(data.choices?.[0]?.message?.content || '').trim().toUpperCase()
+    const verdict = String(result.text || '').trim().toUpperCase()
     return res.json({ addressed: !verdict.startsWith('NO'), verdict })
   } catch (error) {
     return res.json({ addressed: true, reason: 'unavailable' })
@@ -3581,56 +3536,21 @@ app.post('/api/brain/chat', async (req, res) => {
     try { qbSnapshot = await quickbooks.voiceContextSnippet() } catch { /* ignore */ }
     try { memory = joeMemory.memorySnippet() } catch { /* ignore */ }
 
-    const tier = resolveTier(req.body?.tier)
-    // Open brain text chat uses Responses + live web_search (ChatGPT-like).
-    const response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: TIERS[tier].chat,
-        tools: [{ type: 'web_search' }],
-        tool_choice: 'auto',
-        input: [
-          {
-            role: 'system',
-            content: [
-              {
-                type: 'input_text',
-                text: `You are Joe's Professional Assistant (powered by Axon AI) — an open general brain like ChatGPT. Use live web search for current prices, stock, product pages, news, and politics. Prefer teaching docs, long-term memory, and the books snapshot for company books questions — do not invent dollar amounts that are not in those sources. Answer briefly and helpfully.
+    const result = await brainRespond({
+      apiKey: process.env.OPENAI_API_KEY,
+      instructions: `You are Joe's Professional Assistant (powered by Axon AI) — a fully functional conversational AI brain. Use live web search for current prices, stock, product pages, news, and politics. Use file search for uploaded teaching docs. Prefer teaching docs, long-term memory, and the books snapshot for company books questions — do not invent dollar amounts that are not in those sources. Answer briefly and helpfully.
 
 ${qbSnapshot}
 
 ${knowledge}
 
-${memory}`
-              }
-            ]
-          },
-          {
-            role: 'user',
-            content: [{ type: 'input_text', text: question }]
-          }
-        ]
-      })
+${memory}`,
+      input: question,
+      tools: hostedTools({ webSearch: true, vectorStoreIds: fileSearchStore.vectorStoreIds() }),
+      effort: 'medium',
+      maxOutputTokens: 800
     })
-    const data = await response.json()
-    if (!response.ok) {
-      throw new Error(data.error?.message || 'Chat failed')
-    }
-    let answer = typeof data.output_text === 'string' ? data.output_text.trim() : ''
-    if (!answer) {
-      const chunks = []
-      for (const item of data.output || []) {
-        if (item?.type !== 'message') continue
-        for (const part of item.content || []) {
-          if (part?.text) chunks.push(part.text)
-        }
-      }
-      answer = chunks.join('\n').trim()
-    }
+    let answer = result.text
     if (!answer) answer = 'I did not get a clear answer — try again.'
     // Auto-remember this exchange (fire-and-forget)
     rememberTurns(
@@ -3648,4 +3568,5 @@ ${memory}`
 })
 
 aarMonitor.armScheduler()
+fileSearchStore.ensureReady().catch(() => {})
 app.listen(process.env.PORT || 3000)

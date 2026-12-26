@@ -18,28 +18,47 @@ import * as profileStore from './business-profile.js'
 
 const FIELD_LIST = PROFILE_FIELDS.join(', ')
 
-const CHAT_MODEL = () => process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini'
 const hasKey = () => Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim())
+
+function extractResponseText(data) {
+  if (typeof data?.output_text === 'string' && data.output_text.trim()) return data.output_text.trim()
+  const chunks = []
+  for (const item of data?.output || []) {
+    if (item?.type !== 'message') continue
+    for (const part of item.content || []) {
+      if (part?.text) chunks.push(part.text)
+    }
+  }
+  return chunks.join('\n').trim()
+}
 
 async function chat(messages, { json = false, temperature = 0.2, max = 2400 } = {}) {
   if (!hasKey()) throw new Error('OPENAI_API_KEY is not set on the server.')
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const instructions = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n')
+  const input = messages
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: [{ type: m.role === 'assistant' ? 'output_text' : 'input_text', text: String(m.content || '') }]
+    }))
+  const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: CHAT_MODEL(),
-      temperature,
-      max_tokens: max,
-      ...(json ? { response_format: { type: 'json_object' } } : {}),
-      messages
+      model: 'gpt-6.2-sol',
+      reasoning: { effort: 'medium' },
+      max_output_tokens: Math.max(16, max),
+      instructions: instructions || undefined,
+      input,
+      ...(json ? { text: { format: { type: 'json_object' } } } : {})
     })
   })
   const data = await response.json()
   if (!response.ok) throw new Error(data?.error?.message || 'model call failed')
-  return data.choices?.[0]?.message?.content?.trim() || ''
+  return extractResponseText(data)
 }
 
 const BOOKKEEPER = `You keep the record behind a business consulting conversation. You never talk to the founder; you only file what was said.
