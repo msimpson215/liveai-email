@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvette Parts</title>
+<style>
+  :root { --ink:#111; --muted:#5b616b; --line:#e6e8ec; --bg:#f6f7f9; --blue:#0f6fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Segoe UI, Arial, sans-serif; color:var(--ink); background:#fff; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:5; }
+  .brand { font-weight:700; letter-spacing:.02em; }
+  nav { display:flex; gap:8px; align-items:center; }
+  nav a, nav button { appearance:none; border:0; background:none; font:inherit; color:var(--ink); text-decoration:none; padding:8px 12px; border-radius:999px; cursor:pointer; }
+  nav button.tab { background:var(--blue); color:#fff; font-weight:600; }
+  main { max-width:880px; margin:0 auto; padding:48px 22px 80px; }
+  h1 { font-size:40px; margin:0 0 12px; }
+  p.lead { color:var(--muted); font-size:18px; line-height:1.5; }
+  .card { margin-top:28px; padding:22px; background:var(--bg); border-radius:16px; }
+  #talk {
+    display:none; position:fixed; inset:0; background:rgba(10,14,22,.45); z-index:20;
+    align-items:center; justify-content:center; padding:18px;
+  }
+  #talk.open { display:flex; }
+  .panel {
+    width:min(440px, 100%); background:#fff; border-radius:24px; padding:28px 24px 22px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25); text-align:center;
+  }
+  .orb {
+    width:132px; height:132px; margin:8px auto 16px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #9fd0ff, #0f6fff 55%, #083a99);
+    box-shadow: 0 0 0 10px rgba(15,111,255,.12); cursor:pointer; border:0;
+  }
+  body.live .orb { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  .status { min-height:24px; color:var(--muted); margin:0 0 12px; }
+  #log { text-align:left; max-height:180px; overflow:auto; font-size:15px; line-height:1.4; margin:0 0 16px; }
+  #log div { margin:0 0 8px; }
+  #log .you { color:#333; }
+  #log .ai { color:#0b3d91; }
+  .row { display:flex; gap:10px; justify-content:center; }
+  .start, .hang { border:0; border-radius:999px; padding:10px 18px; font:inherit; cursor:pointer; }
+  .start { background:#0f6fff; color:#fff; font-weight:600; }
+  .hang { background:#111; color:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Corvette Parts</div>
+  <nav>
+    <a href="#parts">Parts</a>
+    <a href="#about">About</a>
+    <button type="button" class="tab" id="chatgpt-tab">ChatGPT</button>
+  </nav>
+</header>
+<main>
+  <h1>Corvette parts, still on this site.</h1>
+  <p class="lead">Click the ChatGPT tab. Stay here. Talk, and it talks back.</p>
+  <div class="card" id="parts">This is a stand-in for the real CorvetteParts.com pages. The ChatGPT tab is the only thing that matters on this demo.</div>
+  <div class="card" id="about">Voice is GPT-Live 1.2. Thinking is GPT-6.2. You never leave this website.</div>
+</main>
+
+<div id="talk" aria-live="polite">
+  <div class="panel">
+    <button type="button" class="orb" id="orb" aria-label="Start talking"></button>
+    <p class="status" id="status">Click Start talking, then allow the microphone.</p>
+    <div id="log"></div>
+    <div class="row">
+      <button type="button" class="start" id="start">Start talking</button>
+      <button type="button" class="hang" id="hang">End</button>
+    </div>
+  </div>
+</div>
+<audio id="voice" autoplay playsinline></audio>
+
+<script>
+const talk = document.getElementById('talk');
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+const audioEl = document.getElementById('voice');
+let pc = null, dc = null, mic = null, ready = false, closing = false, starting = false;
+let youLine = null, aiLine = null;
+
+function setStatus(text) { statusEl.textContent = text; }
+function addLine(who, text) {
+  const el = document.createElement('div');
+  el.className = who;
+  el.textContent = (who === 'you' ? 'You: ' : 'ChatGPT: ') + text;
+  logEl.appendChild(el);
+  logEl.scrollTop = logEl.scrollHeight;
+  return el;
+}
+
+function waitForIce(conn) {
+  if (conn.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('Connection timed out.')), 10000);
+    function check() {
+      if (conn.iceGatheringState === 'complete') {
+        clearTimeout(t);
+        conn.removeEventListener('icegatheringstatechange', check);
+        resolve();
+      }
+    }
+    conn.addEventListener('icegatheringstatechange', check);
+  });
+}
+
+function teardown() {
+  ready = false;
+  closing = false;
+  starting = false;
+  document.body.classList.remove('live');
+  if (dc) { try { dc.close(); } catch (e) {} dc = null; }
+  if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
+  audioEl.srcObject = null;
+}
+
+function micMessage(error) {
+  const name = error && error.name;
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied/i.test(error && error.message || '')) {
+    return 'Allow the microphone for this site, then click Start talking.';
+  }
+  if (name === 'NotFoundError') return 'No microphone was found on this device.';
+  return (error && error.message) || 'Could not start.';
+}
+
+async function startTalk() {
+  if (starting || pc) return;
+  starting = true;
+  talk.classList.add('open');
+  logEl.innerHTML = '';
+  youLine = null;
+  aiLine = null;
+  setStatus('Allow the microphone, then talk.');
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('This browser cannot use the microphone.');
+    }
+    mic = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    const conn = new RTCPeerConnection();
+    pc = conn;
+    conn.addEventListener('track', (event) => {
+      audioEl.srcObject = new MediaStream([event.track]);
+      audioEl.play().catch(() => setStatus('Click Start talking again if you cannot hear it.'));
+    });
+    mic.getAudioTracks().forEach(track => conn.addTrack(track, mic));
+    dc = conn.createDataChannel('oai-events');
+    dc.addEventListener('message', (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === 'session.started') {
+        ready = true;
+        starting = false;
+        document.body.classList.add('live');
+        setStatus('Listening. Talk like you would in ChatGPT.');
+        dc.send(JSON.stringify({
+          type: 'session.commentary.append',
+          event_id: 'hello_1',
+          delegation_id: null,
+          content: 'Say a short hello, then wait. One sentence only.'
+        }));
+        return;
+      }
+      if (msg.type === 'session.input_transcript.delta' && msg.delta) {
+        if (!youLine) youLine = addLine('you', '');
+        youLine.textContent = 'You: ' + (youLine.textContent.replace(/^You: /, '') + msg.delta);
+        aiLine = null;
+        setStatus('Listening…');
+        return;
+      }
+      if (msg.type === 'session.output_transcript.delta' && msg.delta) {
+        if (!aiLine) aiLine = addLine('ai', '');
+        aiLine.textContent = 'ChatGPT: ' + (aiLine.textContent.replace(/^ChatGPT: /, '') + msg.delta);
+        youLine = null;
+        setStatus('ChatGPT is talking.');
+        return;
+      }
+      if (msg.type === 'session.closed') {
+        teardown();
+        setStatus('Ended. Click Start talking to go again.');
+      }
+    });
+
+    const offer = await conn.createOffer();
+    await conn.setLocalDescription(offer);
+    await waitForIce(conn);
+    const response = await fetch('/api/chatgpt/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sdp: conn.localDescription.sdp })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'ChatGPT voice could not start.');
+    await conn.setRemoteDescription({ type: 'answer', sdp: data.transport.sdp });
+  } catch (error) {
+    teardown();
+    setStatus(micMessage(error));
+  }
+}
+
+function stopTalk() {
+  if (dc && dc.readyState === 'open' && ready && !closing) {
+    closing = true;
+    setStatus('Ending…');
+    try { dc.send(JSON.stringify({ type: 'session.close' })); } catch (e) {}
+    setTimeout(() => { teardown(); talk.classList.remove('open'); }, 1200);
+    return;
+  }
+  teardown();
+  talk.classList.remove('open');
+}
+
+document.getElementById('chatgpt-tab').addEventListener('click', () => {
+  talk.classList.add('open');
+  startTalk();
+});
+document.getElementById('start').addEventListener('click', startTalk);
+document.getElementById('orb').addEventListener('click', startTalk);
+document.getElementById('hang').addEventListener('click', stopTalk);
+</script>
+</body>
+</html>

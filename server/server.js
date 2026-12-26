@@ -54,6 +54,11 @@ app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store')
   res.redirect(301, '/cv2' + rest + q)
 })
+app.get(['/chatgpt', '/chatgpt.html'], (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  res.set('Permissions-Policy', 'microphone=(self)')
+  res.sendFile(path.join(__dirname, '..', 'public', 'chatgpt.html'))
+})
 app.use(express.static('public', {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store')
@@ -2818,6 +2823,58 @@ app.post('/api/axon-ai/live', async (req, res) => {
   } catch (error) {
     console.error('Axon AI live session failed:', error.message)
     res.status(502).json({ error: 'The voice could not start.' })
+  }
+})
+
+/** Public ChatGPT demo: GPT-Live 1.2 talking, GPT-6.2 Sol thinking. */
+app.post('/api/chatgpt/session', async (req, res) => {
+  res.set('Cache-Control', 'no-store')
+  if (!hasApiKey()) return res.status(503).json({ error: 'OPENAI_API_KEY is not set on the server.' })
+  const sdp = String((req.body && req.body.sdp) || '')
+  if (!sdp.trim() || sdp.length > 64 * 1024) return res.status(400).json({ error: 'Bad connection offer.' })
+  try {
+    const response = await fetch('https://api.openai.com/v1/live/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        session: {
+          model: 'gpt-live-1.2',
+          instructions: [
+            'You are ChatGPT, talking live with a person on this website.',
+            'Speak English. Sound natural and relaxed, like a normal conversation.',
+            'Keep answers short unless they ask for detail.',
+            'Do not repeat yourself. Do not restart a sentence you already finished.',
+            'If they cut in, stop and answer what they just said.',
+            'If you need current facts, a lookup, or harder reasoning, ask the backend and then say the answer out loud.'
+          ].join(' '),
+          audio: { output: { voice: 'marin' } },
+          delegation: {
+            type: 'responses',
+            responses: {
+              model: 'gpt-6.2-sol',
+              instructions: 'You are ChatGPT. Answer clearly and accurately. Use web search when the question needs current facts. Return a concise spoken-ready answer.',
+              reasoning: { effort: 'low' },
+              tools: [{ type: 'web_search' }],
+              tool_choice: 'auto'
+            }
+          }
+        },
+        transport: { type: 'webrtc', sdp }
+      })
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !data.transport || !data.transport.sdp) {
+      const message = data && data.error && data.error.message
+      console.error('ChatGPT live session failed:', response.status, message || 'no sdp')
+      return res.status(502).json({ error: message || 'ChatGPT voice could not start.' })
+    }
+    res.status(201).json({ session: data.session, transport: data.transport })
+  } catch (error) {
+    console.error('ChatGPT live session failed:', error.message)
+    res.status(502).json({ error: 'ChatGPT voice could not start.' })
   }
 })
 
