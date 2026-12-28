@@ -61,7 +61,7 @@
             var err = (data && data.error) || 'The voice could not start.';
             return new Response(err, { status: response.status || 502 });
           }
-          if (data.greet) lastGreeting = data.greet;
+          if (data.greet && !/^Greet the visitor/i.test(data.greet)) lastGreeting = data.greet;
           return new Response(data.transport.sdp, {
             status: 200,
             headers: { 'Content-Type': 'application/sdp' }

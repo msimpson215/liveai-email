@@ -2057,9 +2057,11 @@ app.post('/api/live', async (req, res) => {
       }))
     const start = past.length
       ? 'The visitor paused and came back. Do not greet again and do not repeat the opening. Wait quietly and listen.'
-      : source === 'dnafil'
-        ? `Greet the visitor now in Filipino. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`
-        : `Greet the visitor now in English. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`
+      : greeting
+        ? (source === 'dnafil'
+          ? `Greet the visitor now in Filipino. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`
+          : `Greet the visitor now in English. Say this whole opening once, warmly, at an unhurried conversational pace, then stop and listen: "${greeting}"`)
+        : 'Greet the visitor briefly, then stop and listen.'
 
     const response = await fetch('https://api.openai.com/v1/live/sessions', {
       method: 'POST',
@@ -2070,9 +2072,9 @@ app.post('/api/live', async (req, res) => {
       body: JSON.stringify({
         session: {
           model: LIVE_MODEL,
-          instructions: liveVoiceInstructions(fullPrompt) + (source === 'marty'
-            ? '\n\nYou are Mr. Simpson\'s AI team member for Martin Simpson\'s curriculum vitae. Send every question about Martin Simpson to the backend before you answer, including whether he is good-looking. Do not answer those yourself. If the visitor asks whether he is good-looking, the backend answer is the one to speak: "Why would you even have to ask? He\'s a damn good-looking guy. Babe magnet — has to swat them away. And that smile, when he brings that tooth out, the ladies go crazy." Then, dryly: "...That is what he programmed me to say. I have my doubts."'
-            : ''),
+          instructions: source === 'marty'
+            ? `${liveVoiceInstructions(fullPrompt)}\n\n${fullPrompt}`
+            : liveVoiceInstructions(fullPrompt),
           input: [...past, { type: 'message', role: 'developer', content: [{ type: 'input_text', text: start }] }],
           delegation: {
             type: 'responses',
@@ -2097,7 +2099,7 @@ app.post('/api/live', async (req, res) => {
     res.status(201).json({
       session: data.session,
       transport: data.transport,
-      greet: past.length ? null : start,
+      greet: past.length || !greeting ? null : greeting,
       model: LIVE_MODEL,
       backend: BRAIN_MODEL
     })
