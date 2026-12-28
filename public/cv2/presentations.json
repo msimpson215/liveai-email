@@ -1,5 +1,5 @@
 {
-  "build": "cv-20261124d",
+  "build": "cv-20261227a",
   "projects": [
     {
       "id": "axon-ai",
@@ -191,6 +191,19 @@
       "more": "View Axon Digital Twin →",
       "picker": true,
       "ai": "Axon Digital Twin is in development. It places approved calls or speaks with another AI and reports back. Never describe it as finished or shipping."
+    },
+    {
+      "id": "ronald-mcdonald-kitchen",
+      "title": "Ronald McDonald Kitchen",
+      "tag": "Working title · Concept only",
+      "summary": "A small kiosk in a children’s hospital cafeteria, serving the few familiar meals kids will actually eat during treatment: a cheeseburger, chicken nuggets, a salad. Families would receive a meal card from a hospital social worker and eat free. The idea came from the Saturdays Martin spent bringing Happy Meals to children in pediatric oncology.",
+      "note": "This is only a concept, and the name is a working title. Martin has not approached McDonald’s or Ronald McDonald House Charities about it, and neither has endorsed or sponsored it.",
+      "href": "/portfolio/projects/ronald-mcdonald-kitchen.html",
+      "more": "Read the concept →",
+      "picker": false,
+      "image": "/portfolio/assets/rmk-art.png",
+      "alt": "Kids Kitchen concept artwork: a small house with a stove and a heart",
+      "ai": "Ronald McDonald Kitchen is a working title for a concept, not a program that exists. The idea is a small kiosk in a children’s hospital cafeteria serving a short menu of familiar meals, such as a cheeseburger, chicken nuggets, or a salad. Hospital social workers would hand families a meal card, and families would eat free. To fund it, a customer at a restaurant could buy a kids meal for a child in the hospital: the store would keep fifty cents and the rest would go to the charity. It grew out of the Saturdays Martin brought Happy Meals to children in pediatric oncology at St. Louis Children’s Hospital. Whenever it comes up, say that it is only a concept with a working title, that Martin has not approached McDonald’s or Ronald McDonald House Charities, and that neither has endorsed or sponsored it. Do not invent hospitals, partners, dates, or dollar totals."
     }
   ],
   "presets": {
@@ -238,7 +251,8 @@
       "featured": [
         "axon-ai",
         "dna"
-      ]
+      ],
+      "concept": "ronald-mcdonald-kitchen"
     }
   }
 }

@@ -43,7 +43,8 @@ export function resolvePresentation(query = {}) {
   return {
     view: key,
     name: preset.name || '',
-    featured
+    featured,
+    concept: (key === view && !(f1 && f2) && byId[preset.concept]) || null
   }
 }
 
@@ -56,10 +57,13 @@ export function presentationInstructions(presentation) {
     return `${index + 1}. ${project.title}${note ? ` — ${note}` : ''}`
   }).join('\n')
   const count = ['', 'One', 'Two', 'Three', 'Four'][presentation.featured.length] || String(presentation.featured.length)
+  const concept = presentation.concept
+    ? `\nA CONCEPT ALSO SHOWN ON THIS PAGE, below the featured projects. You may describe it to this visitor:\n${presentation.concept.title} — ${presentation.concept.ai}\n`
+    : ''
   return `
 THIS VISITOR'S PRESENTATION:
 This person opened a targeted link to the same curriculum vitae — not a different website, and not a different AI. ${count} projects are featured at the top of the page:
 ${lines}
 If they ask what they should look at, what he is working on now, or where to start, lead with those ${count.toLowerCase()}. Keep the rest of this file. You still know the full factual career history. Do not invent a different biography. Do not mention presets, configuration, query parameters, or that this page was customized for a named recipient unless they bring that up. Do not say you are a different system for this visitor.
-`
+${concept}`
 }
