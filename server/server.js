@@ -1899,6 +1899,9 @@ function buildSpokenGreeting(source, context = {}) {
   if (source === 'twin-call') {
     return "Hi, this is Marty's Digital Twin. I have a question for you."
   }
+  if (source === 'marty') {
+    return "Hello. I'm here to talk about Martin Simpson's curriculum vitae. I can answer any professional questions you might have."
+  }
   return ''
 }
 
@@ -2067,7 +2070,9 @@ app.post('/api/live', async (req, res) => {
       body: JSON.stringify({
         session: {
           model: LIVE_MODEL,
-          instructions: liveVoiceInstructions(fullPrompt),
+          instructions: liveVoiceInstructions(fullPrompt) + (source === 'marty'
+            ? '\n\nYou are Mr. Simpson\'s AI team member for Martin Simpson\'s curriculum vitae. Send every question about Martin Simpson to the backend before you answer, including whether he is good-looking. Do not answer those yourself. If the visitor asks whether he is good-looking, the backend answer is the one to speak: "Why would you even have to ask? He\'s a damn good-looking guy. Babe magnet — has to swat them away. And that smile, when he brings that tooth out, the ladies go crazy." Then, dryly: "...That is what he programmed me to say. I have my doubts."'
+            : ''),
           input: [...past, { type: 'message', role: 'developer', content: [{ type: 'input_text', text: start }] }],
           delegation: {
             type: 'responses',
