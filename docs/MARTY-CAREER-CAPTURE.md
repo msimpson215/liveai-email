@@ -182,11 +182,11 @@ proposed and not completed, it stays "proposed."
 | Spark | Happy Meal smell; roommate (sickle cell) lit up; Zofran meant kids could eat familiar food |
 | What he built | Two Sam's garden wagons → modified with 3 coolers (2 cold, 1 hot), battery-powered |
 | What he did | Saturdays on oncology — each kid got what they ordered (no pickles if chemo, etc.) |
-| Kids' name | "Happy Meals on Saturdays" (from RMK drafts) |
-| Staff line | Why aren't you doing this for everyone? → led to Ronald McDonald Kitchen / 501 proposal |
-| Status | **He ran the wagon program at the hospital.** RMK / national restaurant model = **proposal**, not live nationwide |
+| Kids' name | "Happy Meals on Saturdays" |
+| Staff line | Why aren't you doing this for everyone? |
+| Status | **He ran the wagon program at the hospital.** |
 
-Do not invent duration (RMK drafts say "months" / "over three months" — confirm).
+Do not invent duration (drafts say "months" / "over three months" — confirm).
 Do not claim McDonald's partnership is signed. Do not give Mia's current medical status.
 
 >
@@ -275,9 +275,7 @@ It came about because old legacy websites were lacking AI. Build a brain you
 can insert into a legacy website, modernize it, help its SEO. Because the brain
 is so powerful, almost weekly a new application is rolled out. List them. The
 key is Axon AI. This interactive resume portfolio is built with it. He also
-builds custom websites with AI integrated (director or sales agent). Hypothetical
-Ronald McDonald Kitchen proposed site — trademark-safe, not affiliated, would
-never infringe. Bandage proposed website — not up yet.
+builds custom websites with AI integrated (director or sales agent). Bandage proposed website — not up yet.
 
 Worth talking about: what's shipped, what's a work in progress. Being honest
 about the difference is more persuasive than claiming everything is finished.

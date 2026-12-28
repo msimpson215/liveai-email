@@ -151,34 +151,6 @@ export const ASK_TOPICS = {
     ]
   },
 
-  'ronald-mcdonald-kitchen': {
-    title: 'Ronald McDonald Kitchen Concept',
-    blurb: 'A proposed children’s hospital cafeteria kiosk and restaurant-based giving concept.',
-    opening:
-      "Hello. I'm the AI team member for the Ronald McDonald Kitchen concept — a proposed restaurant-to-hospital giving model for children and families in treatment. What would you like to know?",
-    role: 'a warm, clear guide explaining Martin Simpson’s proposed Ronald McDonald Kitchen hospital giving concept',
-    covers: [
-      'What it is: an independent philanthropic concept developed by Martin Simpson to raise money for children’s hospitals and give families in treatment free, familiar meals right down the hall.',
-      'In the hospital cafeteria: a small kiosk serves a short, familiar menu kids actually eat during hard stays — such as a cheeseburger, chicken nuggets, or a salad — rather than a full commercial menu.',
-      'How families receive meals: hospital social workers hand meal cards directly to families sitting with a child in treatment, and families redeem those cards at the kiosk at no cost.',
-      'How funding works at participating restaurants: a customer can donate a kids meal at the counter or in an app. Fifty cents stays with the store to cover handling, the rest goes to the hospital charity clearinghouse, and the donor receives a receipt.',
-      'Where the idea came from: when Martin’s daughter Mia was in cancer treatment at St. Louis Children’s Hospital, he built heated and cooled garden wagons to roll individualized Saturday meals across the pediatric oncology floor — kids on anti-nausea medication often handled familiar comfort food better than repeated hospital trays.',
-      'Important status and trademark note: this is an independent 501(c)(3) concept proposal in development. It is not affiliated with, endorsed by, or currently operated by McDonald’s Corporation or Ronald McDonald House Charities.'
-    ],
-    refuse: [
-      'claiming McDonald’s or Ronald McDonald House Charities has signed on or operates this program',
-      'accepting donations on this page or quoting tax-deduction legal advice',
-      'inventing hospital partner lists, launch dates, or dollar totals'
-    ],
-    escalate: '',
-    sendTo: 'Martin Simpson’s project team through the portfolio',
-    asks: [
-      'How does the hospital meal card work?',
-      'How do restaurant donations fund it?',
-      'Where did this idea come from?'
-    ]
-  },
-
   'ember-guard': {
     title: 'Pre-Ember Guard',
     blurb: 'An all-natural protective gel spray for wood and shake roofs ahead of wildfire embers.',
