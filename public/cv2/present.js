@@ -72,7 +72,6 @@
       build: data.build || '',
       custom: custom,
       sections: (!custom && preset.sections) || null,
-      concept: (!custom && preset.concept && map[preset.concept]) || null,
       f1: custom ? f1 : null,
       f2: custom ? f2 : null,
       featured: featured
@@ -187,30 +186,6 @@
     document.documentElement.classList.remove('cv-view-pending');
   }
 
-  /* A concept shown on one link only, directly under the featured projects. */
-  function renderConcept(presentation) {
-    var project = presentation.concept;
-    var anchor = document.getElementById('featured');
-    if (!project || !anchor || !anchor.parentNode || document.getElementById('concept')) return;
-    var section = document.createElement('section');
-    section.className = 'home-section';
-    section.id = 'concept';
-    section.innerHTML =
-      '<div class="wrap-wide">' +
-        '<p class="sec-kicker">' + esc(project.tag) + '</p>' +
-        '<h2 class="home-h">' + esc(project.title) + '</h2>' +
-        '<div class="concept-grid">' +
-          '<img src="' + esc(project.image) + '" alt="' + esc(project.alt || '') + '" width="682" height="345"/>' +
-          '<div>' +
-            '<p>' + esc(project.summary) + '</p>' +
-            '<p class="concept-note">' + esc(project.note) + '</p>' +
-            '<p><a class="btn-outline" href="' + esc(project.href) + '">' + esc(project.more) + '</a></p>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    anchor.parentNode.insertBefore(section, anchor.nextSibling);
-  }
-
   function orderSections(presentation) {
     var order = presentation.sections;
     var anchor = document.getElementById('featured');
@@ -275,7 +250,6 @@
     else window.CV_PRESENTATION = presentation;
     renderFeatured(presentation);
     if (onHome) orderSections(presentation);
-    if (onHome) renderConcept(presentation);
     if (onHome || isTalk || document.querySelector('.site-header')) stampLinks(presentation);
     document.documentElement.classList.remove('cv-view-pending');
     if (onHome && location.hash) {
